@@ -10,4 +10,10 @@ __all__ = [
     "extract_aiar",
 ]
 
-__version__ = "0.1.9"
+# The version lives only in pyproject.toml (gearu updates it at release time).
+try:
+    from importlib.metadata import PackageNotFoundError, version
+
+    __version__ = version("aiar")
+except PackageNotFoundError:
+    __version__ = "0.0.0+unknown"

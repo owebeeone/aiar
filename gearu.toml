@@ -1,0 +1,22 @@
+# Release configuration for gearu (https://owebeeone.github.io/gearu/).
+# `gearu release --bump patch --push --github-release` bumps project.version in
+# pyproject.toml, runs the checks, commits, tags, pushes, and creates the GitHub
+# Release; .github/workflows/publish.yml then publishes to PyPI.
+
+[project]
+name = "aiar"
+branch = "main"
+remote = "origin"
+tag_prefix = "v"
+github_repo = "owebeeone/aiar"
+
+[python]
+manifest = "pyproject.toml"
+version = "static"
+
+[release]
+checks = [
+    ["python", "-m", "pytest", "-q"],
+]
+commit_message = "Bump version to {tag}"
+github_notes = "{name} {tag}."
