@@ -42,6 +42,12 @@ The `aiar` tool supports multiple output formats:
 
 All formats support both text and binary files and can be extracted using the `aiar extract` command.
 
+### **Text vs. binary and encodings**
+
+A file is stored as text if it contains only printable characters, tab, line feed, carriage return, form feed, and bytes 0x80 and above. That means text in any ASCII-compatible encoding (UTF-8, Latin-1, cp1252, Shift-JIS, ...) stays readable in the archive. Text is copied byte-for-byte, keeping its original encoding and line endings (CRLF included), and every extractor writes those exact bytes back. Any other control byte (NUL, BEL, ESC, DEL, ...) makes a file binary, which includes UTF-16 and UTF-32 files, so they are base64-encoded. A text file without a trailing newline gets one appended. Use `--binary-all` to avoid that.
+
+Python self-extracting archives that contain non-UTF-8 text start with a `# -*- coding: latin-1 -*-` line, so that Python will still run them.
+
 ### **Example Archives**
 
 Below are examples of each format. Each demonstrates the same two-file archive structure.
@@ -104,7 +110,7 @@ close_previous_fd() { #
       writing=false #
 } #
 #
-while read -r line; do #
+while IFS= read -r line || [ -n "$line" ]; do #
   if [[ "$line" == "$SEPARATOR"* ]]; then #
     close_previous_fd #
 #
@@ -127,7 +133,8 @@ while read -r line; do #
         echo "Skipping already existing file: '$filepath'" #
     fi #
   elif [ "$writing" = true ]; then #
-    echo "$line" >&3 #
+    printf '%s
+' "$line" >&3 #
   fi #
 done < "$0" #
 #
@@ -169,8 +176,8 @@ def _safe_dest(rel: str) -> Path:
     return dest
 
 def extract_all():
-    with open(__file__, "r", encoding="utf-8") as f:
-        script_content = f.read()
+    with open(__file__, "rb") as f:
+        script_content = f.read().decode("latin-1")
 
     pat = re.compile(
         rf"^# ?{SEP}([tb]):([^\n]+)\n(.*?)(?=^# ?{SEP}[tb]:|\Z)",
@@ -179,7 +186,7 @@ def extract_all():
     any_found = False
     for ftype, path, body in pat.findall(script_content):
         any_found = True
-        path = path.strip()
+        path = path.strip().encode("latin-1").decode("utf-8", errors="surrogateescape")
         try:
             dest = _safe_dest(path)
         except ValueError as e:
@@ -196,8 +203,8 @@ def extract_all():
         uncommented_body = re.sub(r"^# ?", "", body, flags=re.MULTILINE)
         
         if ftype == "t":
-            with open(dest, "w", encoding="utf-8", newline="\n") as out:
-                out.write(uncommented_body)
+            with open(dest, "wb") as out:
+                out.write(uncommented_body.encode("latin-1"))
         else:  # binary
             with open(dest, "wb") as out:
                 out.write(base64.b64decode(uncommented_body.strip().encode("ascii"), validate=False))
@@ -250,10 +257,10 @@ function safeDest(rel) {
 }
 
 function extractAll() {
-    const scriptContent = fs.readFileSync(__filename, 'utf8');
+    const scriptContent = fs.readFileSync(__filename, 'latin1');
 
     const pat = new RegExp(
-        `^// ?${SEP}([tb]):([^\\n]+)\\n(.*?)(?=(^// ?${SEP}[tb]:|\\Z))`,
+        `^// ?${SEP}([tb]):([^\\n]+)\\n(.*?)(?=(^// ?${SEP}[tb]:|(?![\\s\\S])))`,
         'gms'
     );
 
@@ -266,7 +273,7 @@ function extractAll() {
     
     for (const match of matches) {
         const [, ftype, relPath, body] = match;
-        const cleanPath = relPath.trim();
+        const cleanPath = Buffer.from(relPath.trim(), 'latin1').toString('utf8');
         
         let dest;
         try {
@@ -287,7 +294,7 @@ function extractAll() {
         const uncommentedBody = body.replace(/^\/\/ ?/gm, '');
 
         if (ftype === 't') {
-            fs.writeFileSync(dest, uncommentedBody, { encoding: 'utf8' });
+            fs.writeFileSync(dest, Buffer.from(uncommentedBody, 'latin1'));
         } else {
             const buffer = Buffer.from(uncommentedBody.trim(), 'base64');
             fs.writeFileSync(dest, buffer);
@@ -338,19 +345,21 @@ function Safe-Dest {
 
 function Extract-All {
     $scriptPath = $PSCommandPath
-    $scriptContent = Get-Content -Path $scriptPath -Raw
+    $latin1 = [System.Text.Encoding]::GetEncoding(28591)
+    $utf8 = New-Object System.Text.UTF8Encoding $false
+    $scriptContent = [System.IO.File]::ReadAllText($scriptPath, $latin1)
     $sep = Escape-Regex "$SEPARATOR"
-    $pattern = "(?ms)^#\s?$sep([tb]):([^\n]+)\n(.*?)(?=(^#\s?$sep[tb]:|\Z))"
-    $matches = [System.Text.RegularExpressions.Regex]::Matches($scriptContent, $pattern)
+    $pattern = "(?ms)^#\s?$sep([tb]):([^\n]+)\n(.*?)(?=(^#\s?$sep[tb]:|\z))"
+    $found = [System.Text.RegularExpressions.Regex]::Matches($scriptContent, $pattern)
 
-    if ($matches.Count -eq 0) {
+    if ($found.Count -eq 0) {
         Write-Error "No payload sections found in data block."
         exit 1
     }
 
-    foreach ($match in $matches) {
+    foreach ($match in $found) {
         $ftype = $match.Groups[1].Value
-        $relPath = $match.Groups[2].Value.Trim()
+        $relPath = $utf8.GetString($latin1.GetBytes($match.Groups[2].Value.Trim()))
         $body = $match.Groups[3].Value
 
         try {
@@ -370,7 +379,7 @@ function Extract-All {
         $uncommentedBody = $body -replace '(?m)^#\s?' , ''
 
         if ($ftype -eq 't') {
-            Set-Content -Path $dest -Value $uncommentedBody -NoNewline -Encoding utf8
+            [System.IO.File]::WriteAllBytes($dest, $latin1.GetBytes($uncommentedBody))
         } elseif ($ftype -eq 'b') {
             $cleanBase64String = $uncommentedBody -replace '\s'
             $bytes = [System.Convert]::FromBase64String($cleanBase64String)

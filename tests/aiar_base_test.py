@@ -1,9 +1,13 @@
 import io
+import os
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+import aiar
 from aiar import (
     find_git_root,
     get_gitignore_spec,
@@ -202,6 +206,18 @@ class AiarBaseTests(unittest.TestCase):
         # Base64 data should NOT be commented
         self.assertIn("AAEC//4=", text)
         self.assertNotIn("# AAEC//4=", text)
+
+    def test_import_without_pathspec(self):
+        # aiar must still import (and skip .gitignore support) when pathspec is missing.
+        src_dir = Path(aiar.__file__).resolve().parent.parent
+        code = "import sys; sys.modules['pathspec'] = None; import aiar; print('ok')"
+        result = subprocess.run(
+            [sys.executable, "-c", code],
+            capture_output=True, text=True,
+            env={**os.environ, "PYTHONPATH": str(src_dir)},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("ok", result.stdout)
 
 
 if __name__ == "__main__":

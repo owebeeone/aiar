@@ -12,8 +12,12 @@ that don't have a trailing newline in while a newline will be added to the end o
 
 
 """
+# Deferred annotations: the Optional[pathspec.PathSpec] hint must not be evaluated
+# when the optional 'pathspec' import fails.
+from __future__ import annotations
+
 import argparse
-from functools import lru_cache
+import glob
 import os
 import sys
 from typing import Generator, Optional
@@ -83,7 +87,8 @@ close_previous_fd() {{
       writing=false
 }}
 
-while read -r line; do
+# IFS= preserves leading/trailing whitespace; the || test handles a final line without newline
+while IFS= read -r line || [ -n "$line" ]; do
   if [[ "$line" == "$SEPARATOR"* ]]; then
     close_previous_fd
 
@@ -107,7 +112,7 @@ while read -r line; do
         echo "Skipping already existing file: '$filepath'"
     fi
   elif [ "$writing" = true ]; then
-    echo "$line" >&3
+    printf '%s\\n' "$line" >&3
   fi
 done < "$0"
 
@@ -122,12 +127,18 @@ exit 0
 # This is the static python script that will unpack the archive.
 # The unique separator is injected into it when the script is generated.
 # The content will need to have "# " prepended to each line.
-AIAR_PYTHON_HEADER = r"""
+# {coding_line} declares latin-1 source encoding when the payload holds non-UTF-8 text,
+# since Python refuses to compile a source file that isn't valid in its declared encoding.
+AIAR_PYTHON_HEADER = r"""{coding_line}
 import sys, os, re, base64
 from pathlib import Path
 
 SEPARATOR="{separator}"
 SEP = re.escape(SEPARATOR)
+
+# Don't crash printing non-ASCII file names to a console that can't show them.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(errors="replace")
 
 def _safe_dest(rel: str) -> Path:
     p = Path(rel)
@@ -139,8 +150,10 @@ def _safe_dest(rel: str) -> Path:
     return dest
 
 def extract_all():
-    with open(__file__, "r", encoding="utf-8") as f:
-        script_content = f.read()
+    # Read as latin-1 (a 1:1 byte<->char mapping) so text in any encoding is
+    # written back byte-for-byte.
+    with open(__file__, "rb") as f:
+        script_content = f.read().decode("latin-1")
 
     pat = re.compile(
         rf"^# ?{{SEP}}([tb]):([^\n]+)\n(.*?)(?=^# ?{{SEP}}[tb]:|\Z)",
@@ -149,7 +162,7 @@ def extract_all():
     any_found = False
     for ftype, path, body in pat.findall(script_content):
         any_found = True
-        path = path.strip()
+        path = path.strip().encode("latin-1").decode("utf-8", errors="surrogateescape")
         try:
             dest = _safe_dest(path)
         except ValueError as e:
@@ -168,8 +181,8 @@ def extract_all():
         uncommented_body = re.sub(r"^# ?", "", body, flags=re.MULTILINE)
         
         if ftype == "t":
-            with open(dest, "w", encoding="utf-8", newline="\n") as out:
-                out.write(uncommented_body)
+            with open(dest, "wb") as out:
+                out.write(uncommented_body.encode("latin-1"))
         else:  # binary
             with open(dest, "wb") as out:
                 out.write(base64.b64decode(uncommented_body.strip().encode("ascii"), validate=False))
@@ -209,14 +222,16 @@ function safeDest(rel) {{
 }}
 
 function extractAll() {{
-    // Read this script's own source code into a string.
-    const scriptContent = fs.readFileSync(__filename, 'utf8');
+    // Read this script's own source as latin1 (a 1:1 byte<->char mapping) so text
+    // in any encoding is written back byte-for-byte.
+    const scriptContent = fs.readFileSync(__filename, 'latin1');
 
     // This regex finds all commented payload blocks directly from the script's source.
     // It looks for a '//'-commented separator line, captures type/path, then captures
     // all subsequent commented lines until the next separator or the end of the file.
+    // JS regex has no \Z anchor; (?![\s\S]) matches only at the very end of input.
     const pat = new RegExp(
-        `^// ?${{SEP}}([tb]):([^\\n]+)\\n(.*?)(?=(^// ?${{SEP}}[tb]:|\\Z))`,
+        `^// ?${{SEP}}([tb]):([^\\n]+)\\n(.*?)(?=(^// ?${{SEP}}[tb]:|(?![\\s\\S])))`,
         'gms' // g: global, m: multiline, s: dotall
     );
 
@@ -229,7 +244,7 @@ function extractAll() {{
     
     for (const match of matches) {{
         const [, ftype, relPath, body] = match;
-        const cleanPath = relPath.trim();
+        const cleanPath = Buffer.from(relPath.trim(), 'latin1').toString('utf8');
         
         let dest;
         try {{
@@ -252,7 +267,7 @@ function extractAll() {{
         const uncommentedBody = body.replace(/^\/\/ ?/gm, '');
 
         if (ftype === 't') {{ // Text file
-            fs.writeFileSync(dest, uncommentedBody, {{ encoding: 'utf8' }});
+            fs.writeFileSync(dest, Buffer.from(uncommentedBody, 'latin1'));
         }} else {{ // Binary file
             // Decode the base64 content into a buffer and write it.
             const buffer = Buffer.from(uncommentedBody.trim(), 'base64');
@@ -295,21 +310,26 @@ function Safe-Dest {{
 
 function Extract-All {{
     $scriptPath = $PSCommandPath
-    $scriptContent = Get-Content -Path $scriptPath -Raw
+    # Read as ISO-8859-1 (a 1:1 byte<->char mapping) so text in any encoding is
+    # written back byte-for-byte.
+    $latin1 = [System.Text.Encoding]::GetEncoding(28591)
+    $utf8 = New-Object System.Text.UTF8Encoding $false
+    $scriptContent = [System.IO.File]::ReadAllText($scriptPath, $latin1)
 
     $sep = Escape-Regex "$SEPARATOR"
-    $pattern = "(?ms)^#\s?$sep([tb]):([^\n]+)\n(.*?)(?=(^#\s?$sep[tb]:|\Z))"
-    
-    $matches = [System.Text.RegularExpressions.Regex]::Matches($scriptContent, $pattern)
+    # \z (not \Z): in .NET \Z also matches before a final newline, which would drop it.
+    $pattern = "(?ms)^#\s?$sep([tb]):([^\n]+)\n(.*?)(?=(^#\s?$sep[tb]:|\z))"
 
-    if ($matches.Count -eq 0) {{
+    $found = [System.Text.RegularExpressions.Regex]::Matches($scriptContent, $pattern)
+
+    if ($found.Count -eq 0) {{
         Write-Error "No payload sections found in data block."
         exit 1
     }}
 
-    foreach ($match in $matches) {{
+    foreach ($match in $found) {{
         $ftype = $match.Groups[1].Value
-        $relPath = $match.Groups[2].Value.Trim()
+        $relPath = $utf8.GetString($latin1.GetBytes($match.Groups[2].Value.Trim()))
         $body = $match.Groups[3].Value
 
         try {{
@@ -331,7 +351,7 @@ function Extract-All {{
         $uncommentedBody = $body -replace '(?m)^#\s?' , ''
 
         if ($ftype -eq 't') {{ # Text file
-            Set-Content -Path $dest -Value $uncommentedBody -NoNewline -Encoding utf8
+            [System.IO.File]::WriteAllBytes($dest, $latin1.GetBytes($uncommentedBody))
         }}
         elseif ($ftype -eq 'b') {{ # Binary file
             $cleanBase64String = $uncommentedBody -replace '\s'
@@ -364,34 +384,121 @@ def find_git_root(start_path):
     return None
 
 
-@lru_cache(maxsize=128)
-def get_gitignore_spec(start_path, use_gitignore) -> Optional[pathspec.PathSpec]:
-    """Loads .gitignore rules from the repository root.
-    
-    Always adds .git/ to the ignore patterns when gitignore is enabled.
+GWZ_BLOCK_BEGIN = "# BEGIN GWZ managed member repositories"
+GWZ_BLOCK_END = "# END GWZ managed member repositories"
+
+
+def _read_info_exclude(repo_root):
+    """Read .git/info/exclude, keeping GWZ member repositories archivable.
+
+    GWZ (multi-repo workspace tool) lists its member repositories in a managed block
+    of the workspace's .git/info/exclude so `git status` doesn't report them. Those
+    members are real content, so patterns in that block that name a directory with
+    its own .git are dropped; other entries in the block (e.g. /.gwz/) still apply.
+    """
+    exclude_path = repo_root / ".git" / "info" / "exclude"
+    if not exclude_path.is_file():
+        return []
+    lines = []
+    in_gwz_block = False
+    for line in exclude_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        stripped = line.strip()
+        if stripped == GWZ_BLOCK_BEGIN:
+            in_gwz_block = True
+        elif stripped == GWZ_BLOCK_END:
+            in_gwz_block = False
+        elif in_gwz_block and stripped and not stripped.startswith(("#", "!")):
+            member_dir = repo_root / stripped.strip("/")
+            if (member_dir / ".git").exists():
+                continue
+        lines.append(line)
+    return lines
+
+
+class GitIgnoreMatcher:
+    """Applies .gitignore rules the way git does.
+
+    - Patterns are matched relative to the directory holding the .gitignore file,
+      so anchored patterns like "/build/" or "docs/_build/" work no matter which
+      directory is being archived.
+    - Every .gitignore from the repository root down to a file's directory applies;
+      a deeper file overrides a shallower one (including "!" negations).
+    - .git/info/exclude applies with the lowest precedence, except GWZ member
+      repository entries; .git is always ignored.
+    - Outside a git repository, .gitignore files under `root` are still honored.
+    """
+
+    def __init__(self, root):
+        self.root = Path(root).resolve()
+        self._specs = {}  # directory -> GitIgnoreSpec, or None if it has no rules
+        self._repo_roots = {}  # directory -> root its rules are anchored at, or None
+
+    def _repo_root_for(self, directory):
+        if directory not in self._repo_roots:
+            repo_root = find_git_root(directory)
+            if repo_root is None and (directory == self.root or self.root in directory.parents):
+                repo_root = self.root
+            self._repo_roots[directory] = repo_root
+        return self._repo_roots[directory]
+
+    def _spec_for(self, directory, repo_root):
+        if directory not in self._specs:
+            lines = []
+            if directory == repo_root:
+                lines.extend(_read_info_exclude(repo_root))
+            gitignore_path = directory / ".gitignore"
+            if gitignore_path.is_file():
+                lines.extend(gitignore_path.read_text(encoding="utf-8", errors="replace").splitlines())
+            self._specs[directory] = pathspec.GitIgnoreSpec.from_lines(lines) if lines else None
+        return self._specs[directory]
+
+    def is_ignored(self, path, is_dir=False):
+        """Return True if the absolute `path` is excluded by .gitignore rules."""
+        path = Path(path)
+        if path.name == ".git":
+            return True
+        parent = path.parent
+        repo_root = self._repo_root_for(parent)
+        if repo_root is None:
+            return False
+        # Apply .gitignore files from the repository root down to the file's directory;
+        # the last one with a matching pattern decides.
+        directories = [repo_root] + [
+            repo_root.joinpath(*parent.relative_to(repo_root).parts[:i + 1])
+            for i in range(len(parent.relative_to(repo_root).parts))
+        ]
+        ignored = False
+        for directory in directories:
+            spec = self._spec_for(directory, repo_root)
+            if spec is None:
+                continue
+            rel = path.relative_to(directory).as_posix() + ("/" if is_dir else "")
+            result = spec.check_file(rel)
+            if result.include is not None:
+                ignored = result.include
+        return ignored
+
+    def match_file(self, rel_path):
+        """Check a POSIX path relative to `root`; a trailing "/" marks a directory."""
+        return self.is_ignored(self.root / rel_path.rstrip("/"), is_dir=rel_path.endswith("/"))
+
+
+def get_gitignore_spec(start_path, use_gitignore) -> Optional[GitIgnoreMatcher]:
+    """Returns a matcher for the .gitignore rules that apply under start_path.
+
+    Rules are anchored at the enclosing git repository, or at start_path itself
+    when it isn't inside one.
     """
     if not use_gitignore or not pathspec:
         return None
 
-    git_root = find_git_root(start_path)
-    if not git_root:
-        return None
-
-    # Always ignore .git directory
-    patterns = [".git/"]
-    
-    gitignore_path = git_root / ".gitignore"
-    if gitignore_path.is_file():
-        with open(gitignore_path, "r") as f:
-            patterns.extend(f.readlines())
-    
-    return pathspec.PathSpec.from_lines("gitwildmatch", patterns)
+    start_path = Path(start_path).resolve()
+    return GitIgnoreMatcher(find_git_root(start_path) or start_path)
 
 
 def find_files_to_archive(paths, spec, base_dir, verbose=False) -> Generator[Path, None, None]:
     """Walks through input paths and yields files that are not ignored.
 
-    - Always passes POSIX-style relative paths to the ignore matcher
     - Prunes ignored directories (e.g., "node_modules/") during traversal
     - Explicitly specified files bypass .gitignore checks
     """
@@ -399,9 +506,9 @@ def find_files_to_archive(paths, spec, base_dir, verbose=False) -> Generator[Pat
         path_obj = Path(path_arg).resolve()
         if path_obj.is_file():
             # Explicitly specified files bypass .gitignore
-            rel = path_obj.relative_to(base_dir).as_posix()
-            if spec and spec.match_file(rel):
+            if spec and spec.is_ignored(path_obj):
                 if verbose:
+                    rel = path_obj.relative_to(base_dir).as_posix()
                     print(f"Including '{rel}' (explicitly specified, overriding .gitignore)", file=sys.stderr)
             yield path_obj
             continue
@@ -410,36 +517,48 @@ def find_files_to_archive(paths, spec, base_dir, verbose=False) -> Generator[Pat
             root_path = Path(root)
 
             # Prune ignored directories so we don't descend into them
+            # (git never re-includes files inside an ignored directory)
             if spec and dirnames:
-                kept = []
-                for d in dirnames:
-                    rel_dir = (root_path / d).relative_to(base_dir).as_posix()
-                    # Check both with and without trailing slash for directory patterns
-                    # .gitignore patterns like "__pycache__/" and "node_modules/" should match
-                    if spec.match_file(rel_dir) or spec.match_file(rel_dir + "/"):
-                        continue
-                    kept.append(d)
-                # Modify dirnames in-place for os.walk to respect pruning
-                dirnames[:] = kept
+                dirnames[:] = [d for d in dirnames if not spec.is_ignored(root_path / d, is_dir=True)]
 
             for filename in files:
                 full_path = root_path / filename
-                rel_file = full_path.relative_to(base_dir).as_posix()
-                
-                if spec and spec.match_file(rel_file):
+                if spec and spec.is_ignored(full_path):
                     continue
-                
                 yield full_path
 
 
+# Bytes allowed in a text file: tab, LF, FF, CR, printable ASCII, and every byte >= 0x80
+# so that any ASCII-compatible 8-bit or multi-byte encoding (Latin-1, cp1252, UTF-8,
+# Shift-JIS, ...) counts as text. Any other control byte (NUL, BEL, ESC, DEL, ...)
+# makes the file binary; this also classifies UTF-16/UTF-32 files as binary.
+_TEXT_BYTES = bytes([9, 10, 12, 13]) + bytes(range(0x20, 0x7F)) + bytes(range(0x80, 0x100))
+
+
 def is_binary_file(filepath):
-    """Detect if a file is binary by checking for null bytes in the first chunk."""
+    """Detect if a file must be stored as binary (base64)."""
     try:
         with open(filepath, "rb") as f:
-            chunk = f.read(8192)
-            return b"\x00" in chunk
+            data = f.read()
+        return bool(data.translate(None, _TEXT_BYTES))
     except Exception:
         return False
+
+
+def _has_non_utf8_text(files_to_archive, binary_all=False):
+    """Check if any text (non-binary) file is not valid UTF-8."""
+    if binary_all:
+        return False
+    for filepath in files_to_archive:
+        if is_binary_file(filepath):
+            continue
+        try:
+            Path(filepath).read_bytes().decode("utf-8")
+        except UnicodeDecodeError:
+            return True
+        except OSError:
+            continue
+    return False
 
 
 def _write_aiar_data_section(output_file, files_to_archive, base_dir, separator, binary_all=False, comment_prefix="", verbose=False):
@@ -466,7 +585,8 @@ def _write_aiar_data_section(output_file, files_to_archive, base_dir, separator,
             relative_path = filepath.relative_to(base_dir).as_posix()
             
             if verbose:
-                print(f"Adding: {relative_path}")
+                # stderr, so verbose output never ends up inside an archive written to stdout
+                print(f"Adding: {relative_path}", file=sys.stderr)
 
             # Determine if file should be binary
             is_binary = binary_all or is_binary_file(filepath)
@@ -482,23 +602,17 @@ def _write_aiar_data_section(output_file, files_to_archive, base_dir, separator,
                         output_file.write(f"{comment_prefix}{encoded[i:i+76]}\n")
             else:
                 # Text file: [comment_prefix]SEPARATOR:t:filepath
-                output_file.write(f"{comment_prefix}{separator}t:{relative_path}\n")
-                with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
-                    # Read entire content to preserve files without trailing newline
-                    content = f.read()
-                    if comment_prefix:
-                        # Comment each line of the content
-                        for line in content.splitlines(keepends=True):
-                            output_file.write(f"{comment_prefix}{line}")
-                        # Ensure we end with a newline for proper parsing
-                        if content and not content.endswith("\n"):
-                            output_file.write(f"{comment_prefix}\n")
-                    else:
-                        # Write content as-is (for bash/bare formats)
-                        output_file.write(content)
-                        # Ensure we end with a newline for proper parsing
-                        if content and not content.endswith("\n"):
-                            output_file.write("\n")
+                # Text is copied byte-for-byte in whatever encoding it uses (and with its
+                # original line endings). Bytes that aren't valid UTF-8 are carried as
+                # surrogate escapes, so output_file must use errors="surrogateescape".
+                content = Path(filepath).read_bytes().decode("utf-8", errors="surrogateescape")
+                # Ensure we end with a newline for proper parsing
+                if content and not content.endswith("\n"):
+                    content += "\n"
+                if comment_prefix and content:
+                    # Comment each line; split only on LF so CR/FF stay inside their line
+                    content = comment_prefix + content[:-1].replace("\n", "\n" + comment_prefix) + "\n"
+                output_file.write(f"{comment_prefix}{separator}t:{relative_path}\n{content}")
         except Exception as e:
             print(
                 f"Warning: Could not read file '{filepath}'. Skipping. Error: {e}",
@@ -578,7 +692,8 @@ def create_aiar_python(output_file, files_to_archive, base_dir, binary_all=False
     separator = f"++++++++++--------:{separator_uuid}:"
 
     # Write the header, injecting the unique separator.
-    output_file.write(AIAR_PYTHON_HEADER.format(separator=separator))
+    coding_line = "# -*- coding: latin-1 -*-" if _has_non_utf8_text(files_to_archive, binary_all) else ""
+    output_file.write(AIAR_PYTHON_HEADER.format(separator=separator, coding_line=coding_line))
 
     # Write the data section with "# " comment prefix
     _write_aiar_data_section(output_file, files_to_archive, base_dir, separator, binary_all, comment_prefix="# ", verbose=verbose)
@@ -748,8 +863,16 @@ def extract_aiar(aiar_file, test_mode=False, output_dir=None, include_patterns=N
             directory_created = True
     
     try:
-        with open(aiar_file, "r", encoding="utf-8") as f:
-            content = f.read()
+        # Read as latin-1 (a 1:1 byte<->char mapping) so text entries in any encoding,
+        # including their original line endings, are written back byte-for-byte.
+        with open(aiar_file, "rb") as f:
+            raw = f.read()
+        # Undo encodings picked up in transit, e.g. PowerShell's `>` writes UTF-16 or a BOM.
+        if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+            raw = raw.decode("utf-16").encode("utf-8", errors="surrogateescape")
+        elif raw.startswith(b"\xef\xbb\xbf"):
+            raw = raw[3:]
+        content = raw.decode("latin-1")
         
         # Find the separator definition
         # Try different formats: Python/Bash (SEPARATOR="..."), Node.js (const SEPARATOR = "...")
@@ -785,7 +908,7 @@ def extract_aiar(aiar_file, test_mode=False, output_dir=None, include_patterns=N
             found_files = 0
             for ftype, path, body in pattern.findall(content):
                 found_files += 1
-                path = path.strip()
+                path = path.strip().encode("latin-1").decode("utf-8", errors="surrogateescape")
                 
                 # Apply include/exclude filters
                 if include_patterns and not _matches_patterns(path, include_patterns):
@@ -832,8 +955,8 @@ def extract_aiar(aiar_file, test_mode=False, output_dir=None, include_patterns=N
                 uncommented_body = re.sub(uncomment_pattern, "", body, flags=re.MULTILINE)
                 
                 if ftype == "t":
-                    with open(dest, "w", encoding="utf-8", newline="\n") as out:
-                        out.write(uncommented_body)
+                    with open(dest, "wb") as out:
+                        out.write(uncommented_body.encode("latin-1"))
                 else:  # binary
                     with open(dest, "wb") as out:
                         out.write(base64.b64decode(uncommented_body.strip().encode("ascii"), validate=False))
@@ -854,7 +977,7 @@ def extract_aiar(aiar_file, test_mode=False, output_dir=None, include_patterns=N
             found_files = 0
             for ftype, path, body in pattern.findall(content):
                 found_files += 1
-                path = path.strip()
+                path = path.strip().encode("latin-1").decode("utf-8", errors="surrogateescape")
                 
                 # Apply include/exclude filters
                 if include_patterns and not _matches_patterns(path, include_patterns):
@@ -897,8 +1020,8 @@ def extract_aiar(aiar_file, test_mode=False, output_dir=None, include_patterns=N
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 
                 if ftype == "t":
-                    with open(dest, "w", encoding="utf-8", newline="\n") as out:
-                        out.write(body)
+                    with open(dest, "wb") as out:
+                        out.write(body.encode("latin-1"))
                 else:  # binary
                     with open(dest, "wb") as out:
                         out.write(base64.b64decode(body.strip().encode("ascii"), validate=False))
@@ -1090,14 +1213,42 @@ def _main():
         return
     
     if args.command == "create":
-        resolved_paths = [Path(p).resolve() for p in args.paths]
-        base_dir = Path(os.path.commonpath(resolved_paths))
-        if base_dir.is_file():
-            base_dir = base_dir.parent
-        # If the common path is one of the input paths (i.e., it was explicitly specified),
-        # use its parent to preserve the name in the archive
-        elif base_dir in resolved_paths:
-            base_dir = base_dir.parent
+        # Expand wildcards ourselves (PowerShell and cmd don't) and reject missing paths
+        # instead of silently archiving less than was asked for.
+        resolved_paths = []
+        globbed_files = set()
+        for p in args.paths:
+            if os.path.exists(p):
+                resolved_paths.append(Path(p).resolve())
+            elif any(c in p for c in "*?["):
+                matches = sorted(glob.glob(p, recursive=True))
+                if not matches:
+                    create_parser.error(f"no files match '{p}'")
+                for m in matches:
+                    resolved = Path(m).resolve()
+                    resolved_paths.append(resolved)
+                    if resolved.is_file():
+                        globbed_files.add(resolved)
+            else:
+                create_parser.error(f"path not found: '{p}'")
+
+        # Archive paths are relative to the current directory, as typed (like tar), so an
+        # archive extracted at the same place lands back where the files came from.
+        # Paths outside the current directory keep their last component instead.
+        cwd = Path.cwd().resolve()
+        if all(p == cwd or cwd in p.parents for p in resolved_paths):
+            base_dir = cwd
+        else:
+            try:
+                base_dir = Path(os.path.commonpath(resolved_paths))
+            except ValueError:
+                create_parser.error("paths are on different drives; archive them separately")
+            if base_dir.is_file():
+                base_dir = base_dir.parent
+            # If the common path is one of the input paths (i.e., it was explicitly specified),
+            # use its parent to preserve the name in the archive
+            elif base_dir in resolved_paths:
+                base_dir = base_dir.parent
 
         # For gitignore purposes, we need to find the appropriate directory that contains
         # the .gitignore file. If we're archiving a subdirectory, we should look for
@@ -1117,6 +1268,14 @@ def _main():
 
         # Use a set to handle potential duplicates if paths overlap
         unique_files = set(files_to_process)
+
+        # Files matched by a wildcard aren't "explicitly named", so .gitignore still applies
+        if spec:
+            unique_files -= {f for f in globbed_files if spec.is_ignored(f)}
+
+        # Never archive the output file itself (e.g. from a previous run into the same tree)
+        if args.output:
+            unique_files.discard(Path(args.output).resolve())
 
         # Apply include/exclude patterns
         include_patterns = _parse_patterns(args.include)
@@ -1141,7 +1300,7 @@ def _main():
 
         if not unique_files:
             print("No files found to archive.", file=sys.stderr)
-            return
+            sys.exit(1)
 
         # Determine language: use --lang if specified, otherwise detect from extension
         lang = args.lang
@@ -1156,15 +1315,22 @@ def _main():
         if lang == "aiar":
             lang = "bare"
 
+        # Always write LF line endings; on Windows text mode would otherwise emit CRLF.
         if args.output:
-            with open(args.output, "w", encoding="utf-8") as f:
+            # surrogateescape writes non-UTF-8 text bytes through unchanged
+            with open(args.output, "w", encoding="utf-8", newline="\n", errors="surrogateescape") as f:
                 create_aiar(f, unique_files, base_dir, binary_all=args.binary_all, lang=lang, verbose=args.verbose)
             print(f"aiar script created at '{args.output}'")
             os.chmod(args.output, 0o755) # Make it executable
         else:
+            if hasattr(sys.stdout, "reconfigure"):
+                sys.stdout.reconfigure(encoding="utf-8", newline="\n", errors="surrogateescape")
             create_aiar(sys.stdout, unique_files, base_dir, binary_all=args.binary_all, lang=lang, verbose=args.verbose)
     
     elif args.command == "extract":
+        # Don't crash printing non-ASCII file names to a console that can't show them.
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(errors="replace")
         try:
             include_patterns = _parse_patterns(args.include)
             exclude_patterns = _parse_patterns(args.exclude)
