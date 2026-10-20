@@ -407,6 +407,10 @@ exit 0
 ```
 
 
+## **Rust CLI**
+
+The `rust/` directory contains a Rust port of the `aiar` command. It takes the same commands and options, and its archives are byte-for-byte identical to the Python version's (apart from the random separator). It is released separately from the Python package (tags `rust/vX.Y.Z`) as prebuilt binaries for macOS, Linux and Windows, with an installer script. See [rust/README.md](rust/README.md) for installation.
+
 ## **License**
 
 This project is licensed under the MIT License. See the LICENSE file for details.

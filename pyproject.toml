@@ -46,6 +46,10 @@ requires = [
 ]
 build-backend = "hatchling.build"
 
+[tool.hatch.build.targets.sdist]
+# The Rust CLI in rust/ is built and released separately.
+exclude = ["rust"]
+
 [tool.pytest.ini_options]
 # Lets `python -m pytest` (and gearu's release check) import aiar without installing it.
 pythonpath = ["src"]

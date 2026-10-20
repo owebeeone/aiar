@@ -1,0 +1,34 @@
+# Release configuration for the Rust CLI's release line, separate from the
+# Python package's (../gearu.toml). Use with gearu's --config option:
+#
+#   gearu plan --config rust/gearu.toml --bump patch
+#   gearu release --config rust/gearu.toml --bump patch --push --github-release
+#
+# Publishing the GitHub Release for the rust/vX.Y.Z tag runs
+# .github/workflows/rust-release.yml, which uploads the binaries and installers.
+# Paths below are relative to the repository root.
+
+[project]
+name = "aiar-rs"
+branch = "main"
+remote = "origin"
+tag_prefix = "rust/v"
+github_repo = "owebeeone/aiar"
+
+[rust]
+manifests = ["rust/Cargo.toml"]
+lockfile = "rust/Cargo.lock"
+# Only refresh aiar's own entry; don't upgrade dependencies as part of a release.
+lock_command = ["cargo", "update", "--manifest-path", "rust/Cargo.toml", "--workspace"]
+
+[release]
+# Build the CLI, then run the Python suite: its parity tests compare the Rust
+# and Python CLIs byte for byte using rust/target/release/aiar.
+checks = [
+    ["cargo", "test", "--release", "--locked", "--manifest-path", "rust/Cargo.toml"],
+    ["cargo", "build", "--release", "--locked", "--manifest-path", "rust/Cargo.toml"],
+    ["uv", "run", "--no-project", "--with", "pytest", "--with", "pathspec>=0.12.1",
+     "python", "-m", "pytest", "-q"],
+]
+commit_message = "Release aiar Rust CLI {version}"
+github_notes = "aiar Rust CLI {version}. Install: curl --proto '=https' --tlsv1.2 -LsSf https://github.com/owebeeone/aiar/releases/download/{tag}/aiar-installer.sh | sh"

@@ -17,6 +17,9 @@ permissions:
 
 jobs:
   release-build:
+    # Python releases are tagged vX.Y.Z; Rust CLI releases (rust/vX.Y.Z) are
+    # handled by rust-release.yml.
+    if: ${{ startsWith(github.event.release.tag_name, 'v') }}
     runs-on: ubuntu-latest
 
     steps:
@@ -68,3 +71,23 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist/
+
+  keep-rust-installer-latest:
+    # GitHub marks the newest release as "latest"; point it back at the newest Rust
+    # release so releases/latest/download/aiar-installer.sh keeps working.
+    runs-on: ubuntu-latest
+    needs:
+      - pypi-publish
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Mark the newest Rust release as latest
+        run: |
+          tag=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-pre-releases --limit 100                   --json tagName,publishedAt                   --jq '[.[] | select(.tagName | startswith("rust/v"))] | sort_by(.publishedAt) | last | .tagName // empty')
+          if [ -n "$tag" ]; then
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --latest
+          else
+            echo "no Rust release yet"
+          fi

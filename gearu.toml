@@ -14,6 +14,10 @@ github_repo = "owebeeone/aiar"
 manifest = "pyproject.toml"
 version = "static"
 
+# Python package only. The Rust CLI in rust/ is versioned and released
+# separately with rust-v* tags (see RELEASE.md); gearu ignores tags that don't
+# start with tag_prefix, so the two release lines don't interfere.
+
 [release]
 # Run in a throwaway uv environment so the check doesn't depend on which `python`
 # is first on PATH; --no-project keeps uv from writing a lockfile or .venv.

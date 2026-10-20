@@ -120,3 +120,61 @@ package publication and documentation deployment where configured.
 - If only a publication workflow fails, repair and rerun that workflow for the
   same GitHub Release.
 <!-- gearu:release:end -->
+
+## This repository: two independent release lines
+
+| Line | Version lives in | Tag | Released by | Publishes |
+|---|---|---|---|---|
+| Python package | `pyproject.toml` | `vX.Y.Z` | gearu (this file's guide above) | PyPI, via `.github/workflows/publish.yml` |
+| Rust CLI | `rust/Cargo.toml` | `rust/vX.Y.Z` | gearu with `--config rust/gearu.toml` (or the manual steps below) | binaries + `aiar-installer.sh`/`.ps1` on the GitHub Release, via `.github/workflows/rust-release.yml` |
+
+Each release line has its own gearu configuration: `gearu.toml` (Python, `v`
+prefix) and `rust/gearu.toml` (Rust, `rust/v` prefix). Each only considers tags
+with its own prefix, and each GitHub workflow skips the other line's releases.
+
+### Releasing the Rust CLI
+
+With a gearu that supports `--config` (owebeeone/gearu#1, newer than 0.1.1):
+
+```sh
+gearu plan --config rust/gearu.toml --bump patch
+gearu release --config rust/gearu.toml --bump patch --push --github-release
+```
+
+For the first release, use the explicit version already in `rust/Cargo.toml`:
+`gearu release --config rust/gearu.toml 0.1.0 --push --github-release`.
+
+Without `--config` support, do the same steps by hand from a clean `main` that
+matches `origin/main`:
+
+```sh
+# 1. Set the new version in rust/Cargo.toml, then refresh only aiar's lock entry
+cargo update --workspace --manifest-path rust/Cargo.toml
+
+# 2. Verify: Rust tests, release build, and the Python suite (its parity tests
+#    compare the Rust and Python CLIs byte for byte)
+cargo test --locked --manifest-path rust/Cargo.toml
+cargo build --release --locked --manifest-path rust/Cargo.toml
+python -m pytest -q
+dist plan --tag=rust/vX.Y.Z
+
+# 3. Commit, tag, push, and publish the GitHub Release (this starts rust-release.yml)
+git commit -am "Release aiar Rust CLI X.Y.Z"
+git tag rust/vX.Y.Z
+git push --atomic origin main rust/vX.Y.Z
+gh release create rust/vX.Y.Z --verify-tag --title "aiar (Rust) X.Y.Z" --notes "aiar Rust CLI X.Y.Z"
+```
+
+`rust-release.yml` builds macOS (arm64, x86_64), Linux (arm64, x86_64) and Windows
+x86_64 binaries with cargo-dist, uploads them with `aiar-installer.sh`,
+`aiar-installer.ps1` and checksums to the release, and marks it as the latest
+GitHub Release so the installer URLs below always serve the newest Rust build
+(`publish.yml` restores this after each Python release):
+
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/owebeeone/aiar/releases/latest/download/aiar-installer.sh | sh
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/owebeeone/aiar/releases/latest/download/aiar-installer.ps1 | iex"
+```
+
+If the workflow fails, fix it and rerun it for the same tag with
+`gh workflow run rust-release.yml -f tag=rust/vX.Y.Z`. Never move a published tag.
