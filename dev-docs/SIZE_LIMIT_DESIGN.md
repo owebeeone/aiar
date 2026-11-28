@@ -5,6 +5,13 @@ at `cde666d` on `main`. Revised after the round-1 and round-2 reviews; see
 [SIZE_LIMIT_DESIGN-RemPlan.md](SIZE_LIMIT_DESIGN-RemPlan.md) and
 [SIZE_LIMIT_DESIGN-RemPlan-2.md](SIZE_LIMIT_DESIGN-RemPlan-2.md).
 
+Status: **accepted at aiar `d5f25cb` after
+[SIZE_LIMIT_DESIGN-ReviewSafety-3.md](SIZE_LIMIT_DESIGN-ReviewSafety-3.md) and
+[SIZE_LIMIT_DESIGN-ReviewConsistency-3.md](SIZE_LIMIT_DESIGN-ReviewConsistency-3.md)
+reported GO; this accepts the design only.** Three P3 findings from the
+Consistency review (N3-P3-1 to N3-P3-3) are open and are to be fixed when the
+implementation plan is brought into line with this design.
+
 ## Implementations
 
 aiar has two command-line implementations: the Python package and the Rust
