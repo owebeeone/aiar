@@ -2,8 +2,7 @@
 
 28 November 2026. Implements [SIZE_LIMIT_DESIGN.md](SIZE_LIMIT_DESIGN.md).
 Written against aiar 0.2.0 (`cab0986`) plus the Rust port (`dd81e75`,
-`9714cc7`), which at the time of writing exists only on the `main` branch of the
-checkout on zt-magenta (`D:\projects\limbo\aiar`).
+`9714cc7`) on `main`.
 
 ## Scope
 
@@ -21,14 +20,8 @@ checkout on zt-magenta (`D:\projects\limbo\aiar`).
 
 ## Before starting
 
-- **Bring the branches together.** Upstream `main` is `cab0986`. Two commits
-  sit on top of it in different checkouts, and both are unpushed:
-  - the Rust port (`dd81e75`, `9714cc7`) on zt-magenta;
-  - this design and plan (`f55c94e`) on the Mac.
-
-  They touch different files (`dev-docs/` against everything else), so they
-  merge without conflict. Push the Rust port, then rebase `f55c94e` onto it.
-  Step 1.1 starts from that combined `main`.
+- **Start from `main`.** It holds the Rust port and this design and plan.
+  Step 1.1 starts from it.
 - **Python is the reference; Rust follows.** The Rust CLI promises the same
   options and byte-identical archives (apart from random identifiers), and
   `tests/rust_parity_test.py` enforces it. Each Python step defines behaviour.
