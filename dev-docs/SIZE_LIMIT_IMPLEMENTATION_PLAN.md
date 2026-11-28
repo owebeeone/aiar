@@ -179,7 +179,8 @@ only at directories; files outside any repository group by operand;
 deterministic output; the variant is set-wide. The GyldanDB release sources
 are packed from the recorded size list in
 `tests/fixtures/gyldan-release-sizes.json`, at the default and at 100 KiB
-(where `database.h` is alone in an over-limit part). The design's figures
+(where `database.h` and `native_open.h`, which is under 100 KiB alone but
+not with the part header, each get an over-limit part). The design's figures
 were measured with an earlier header and with chunking, so this step
 re-measures them with the final header sizes and records the part counts in
 the fixture; later gates use those recorded counts.
@@ -474,7 +475,7 @@ CLIs' `create --help` and the extractor usage text to match.
 | Each step | Its own tests, the existing suite and `cargo test` pass. |
 | Phase 1 | Step 1.2's byte-identity check on all five languages; templates regenerate unchanged; both implementations pack the GyldanDB fixture into the same parts, at the default and at 100 KiB, matching the counts recorded in Step 1.4. |
 | Phase 2 | A real multi-part set of the GyldanDB release sources, made by each CLI, is identical apart from identifiers, and each part extracts on its own; the replacement fault-injection tests pass on zt-dabeest (Windows and WSL) and the MacBook. |
-| Phase 3 | The conformance suite passes on all six rows on Windows 11 and WSL (zt-dabeest), macOS (the MacBook, with `/bin/bash` 3.2) and Linux ARM (zt-rpi); running any single GyldanDB part rebuilds the full tree, both at the default and with `--max-size 100KiB` (where `database.h` is alone in an over-limit part). |
+| Phase 3 | The conformance suite passes on all six rows on Windows 11 and WSL (zt-dabeest), macOS (the MacBook, with `/bin/bash` 3.2) and Linux ARM (zt-rpi); running any single GyldanDB part rebuilds the full tree, both at the default and with `--max-size 100KiB` (where `database.h` and `native_open.h` each get an over-limit part). |
 | Phase 4 | Both `gearu plan --bump minor` checks report no problems. |
 
 ## Parallel work

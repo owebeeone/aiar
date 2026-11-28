@@ -1,0 +1,5655 @@
+{
+ "source": "GyldanDB release sources, snapshot of 28 November 2026",
+ "files": [
+  {
+   "path": "gyldan/sources.lock.json",
+   "group": "gyldan",
+   "bytes": 1766,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1849,
+    "py": 1913,
+    "nodejs": 1945,
+    "powershell": 1913,
+    "bare": 1849
+   }
+  },
+  {
+   "path": "gyldan/tools/build_wheel.py",
+   "group": "gyldan",
+   "bytes": 11988,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 12074,
+    "py": 12696,
+    "nodejs": 13007,
+    "powershell": 12696,
+    "bare": 12074
+   }
+  },
+  {
+   "path": "gyldan/tools/fetch_sources.py",
+   "group": "gyldan",
+   "bytes": 3651,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3739,
+    "py": 3957,
+    "nodejs": 4066,
+    "powershell": 3957,
+    "bare": 3739
+   }
+  },
+  {
+   "path": "gyldan/tools/release_matrix.py",
+   "group": "gyldan",
+   "bytes": 3466,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3555,
+    "py": 3765,
+    "nodejs": 3870,
+    "powershell": 3765,
+    "bare": 3555
+   }
+  },
+  {
+   "path": "gyldan-base/CMakeLists.txt",
+   "group": "gyldan-base",
+   "bytes": 3964,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4049,
+    "py": 4231,
+    "nodejs": 4322,
+    "powershell": 4231,
+    "bare": 4049
+   }
+  },
+  {
+   "path": "gyldan-base/CMakePresets.json",
+   "group": "gyldan-base",
+   "bytes": 2887,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2975,
+    "py": 3151,
+    "nodejs": 3239,
+    "powershell": 3151,
+    "bare": 2975
+   }
+  },
+  {
+   "path": "gyldan-base/cmake/gyldan-base-config.cmake.in",
+   "group": "gyldan-base",
+   "bytes": 119,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 223,
+    "py": 235,
+    "nodejs": 241,
+    "powershell": 235,
+    "bare": 223
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/byte_codec.h",
+   "group": "gyldan-base",
+   "bytes": 4243,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4346,
+    "py": 4558,
+    "nodejs": 4664,
+    "powershell": 4558,
+    "bare": 4346
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/byte_quantity.h",
+   "group": "gyldan-base",
+   "bytes": 7590,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7696,
+    "py": 8114,
+    "nodejs": 8323,
+    "powershell": 8114,
+    "bare": 7696
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/bytes.h",
+   "group": "gyldan-base",
+   "bytes": 1920,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2018,
+    "py": 2124,
+    "nodejs": 2177,
+    "powershell": 2124,
+    "bare": 2018
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/crc32c.h",
+   "group": "gyldan-base",
+   "bytes": 3211,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3310,
+    "py": 3496,
+    "nodejs": 3589,
+    "powershell": 3496,
+    "bare": 3310
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/detail/crc32c_portable.h",
+   "group": "gyldan-base",
+   "bytes": 8410,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8525,
+    "py": 8917,
+    "nodejs": 9113,
+    "powershell": 8917,
+    "bare": 8525
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/detail/host.h",
+   "group": "gyldan-base",
+   "bytes": 1257,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1361,
+    "py": 1433,
+    "nodejs": 1469,
+    "powershell": 1433,
+    "bare": 1361
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/detail/integer.h",
+   "group": "gyldan-base",
+   "bytes": 842,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 949,
+    "py": 995,
+    "nodejs": 1018,
+    "powershell": 995,
+    "bare": 949
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/error.h",
+   "group": "gyldan-base",
+   "bytes": 4557,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4655,
+    "py": 4921,
+    "nodejs": 5054,
+    "powershell": 4921,
+    "bare": 4655
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/fixed.h",
+   "group": "gyldan-base",
+   "bytes": 9768,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 9866,
+    "py": 10424,
+    "nodejs": 10703,
+    "powershell": 10424,
+    "bare": 9866
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/number.h",
+   "group": "gyldan-base",
+   "bytes": 4188,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4287,
+    "py": 4505,
+    "nodejs": 4614,
+    "powershell": 4505,
+    "bare": 4287
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/plain_value.h",
+   "group": "gyldan-base",
+   "bytes": 755,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 859,
+    "py": 903,
+    "nodejs": 925,
+    "powershell": 903,
+    "bare": 859
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/sha256.h",
+   "group": "gyldan-base",
+   "bytes": 7436,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7535,
+    "py": 7861,
+    "nodejs": 8024,
+    "powershell": 7861,
+    "bare": 7535
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/store_object.h",
+   "group": "gyldan-base",
+   "bytes": 2250,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2355,
+    "py": 2469,
+    "nodejs": 2526,
+    "powershell": 2469,
+    "bare": 2355
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/tree_layout.h",
+   "group": "gyldan-base",
+   "bytes": 767,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 871,
+    "py": 921,
+    "nodejs": 946,
+    "powershell": 921,
+    "bare": 871
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/uuid.h",
+   "group": "gyldan-base",
+   "bytes": 5445,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5542,
+    "py": 5844,
+    "nodejs": 5995,
+    "powershell": 5844,
+    "bare": 5542
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/uuid_source.h",
+   "group": "gyldan-base",
+   "bytes": 5333,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5437,
+    "py": 5735,
+    "nodejs": 5884,
+    "powershell": 5735,
+    "bare": 5437
+   }
+  },
+  {
+   "path": "gyldan-base/include/gyldan/base/wire.h",
+   "group": "gyldan-base",
+   "bytes": 1971,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2068,
+    "py": 2206,
+    "nodejs": 2275,
+    "powershell": 2206,
+    "bare": 2068
+   }
+  },
+  {
+   "path": "gyldan-base/platforms/aarch64-darwin/gyldan/base/detail/crc32c_hardware.h",
+   "group": "gyldan-base",
+   "bytes": 2087,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2219,
+    "py": 2325,
+    "nodejs": 2378,
+    "powershell": 2325,
+    "bare": 2219
+   }
+  },
+  {
+   "path": "gyldan-base/platforms/aarch64-linux/gyldan/base/detail/crc32c_hardware.h",
+   "group": "gyldan-base",
+   "bytes": 2600,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2731,
+    "py": 2853,
+    "nodejs": 2914,
+    "powershell": 2853,
+    "bare": 2731
+   }
+  },
+  {
+   "path": "gyldan-base/platforms/software/gyldan/base/detail/crc32c_hardware.h",
+   "group": "gyldan-base",
+   "bytes": 1302,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1428,
+    "py": 1498,
+    "nodejs": 1533,
+    "powershell": 1498,
+    "bare": 1428
+   }
+  },
+  {
+   "path": "gyldan-base/platforms/x86_64-gnu/gyldan/base/detail/crc32c_hardware.h",
+   "group": "gyldan-base",
+   "bytes": 2843,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2971,
+    "py": 3109,
+    "nodejs": 3178,
+    "powershell": 3109,
+    "bare": 2971
+   }
+  },
+  {
+   "path": "gyldan-base/platforms/x86_64-msvc/gyldan/base/detail/crc32c_hardware.h",
+   "group": "gyldan-base",
+   "bytes": 2641,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2770,
+    "py": 2900,
+    "nodejs": 2965,
+    "powershell": 2900,
+    "bare": 2770
+   }
+  },
+  {
+   "path": "gyldan-bigint/CMakeLists.txt",
+   "group": "gyldan-bigint",
+   "bytes": 2165,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2252,
+    "py": 2364,
+    "nodejs": 2420,
+    "powershell": 2364,
+    "bare": 2252
+   }
+  },
+  {
+   "path": "gyldan-bigint/CMakePresets.json",
+   "group": "gyldan-bigint",
+   "bytes": 2889,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2979,
+    "py": 3155,
+    "nodejs": 3243,
+    "powershell": 3155,
+    "bare": 2979
+   }
+  },
+  {
+   "path": "gyldan-bigint/cmake/gyldan-bigint-config.cmake.in",
+   "group": "gyldan-bigint",
+   "bytes": 123,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 231,
+    "py": 243,
+    "nodejs": 249,
+    "powershell": 243,
+    "bare": 231
+   }
+  },
+  {
+   "path": "gyldan-bigint/include/gyldan/bigint/bigint.h",
+   "group": "gyldan-bigint",
+   "bytes": 4506,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4609,
+    "py": 4873,
+    "nodejs": 5005,
+    "powershell": 4873,
+    "bare": 4609
+   }
+  },
+  {
+   "path": "gyldan-bigint/include/gyldan/bigint/detail/binary_float.h",
+   "group": "gyldan-bigint",
+   "bytes": 4293,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4409,
+    "py": 4629,
+    "nodejs": 4739,
+    "powershell": 4629,
+    "bare": 4409
+   }
+  },
+  {
+   "path": "gyldan-bigint/include/gyldan/bigint/detail/decimal.h",
+   "group": "gyldan-bigint",
+   "bytes": 4445,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4556,
+    "py": 4812,
+    "nodejs": 4940,
+    "powershell": 4812,
+    "bare": 4556
+   }
+  },
+  {
+   "path": "gyldan-bigint/include/gyldan/bigint/detail/magnitude.h",
+   "group": "gyldan-bigint",
+   "bytes": 5157,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5270,
+    "py": 5554,
+    "nodejs": 5696,
+    "powershell": 5554,
+    "bare": 5270
+   }
+  },
+  {
+   "path": "gyldan-bigint/include/gyldan/bigint/detail/traits.h",
+   "group": "gyldan-bigint",
+   "bytes": 1424,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1534,
+    "py": 1630,
+    "nodejs": 1678,
+    "powershell": 1630,
+    "bare": 1534
+   }
+  },
+  {
+   "path": "gyldan-bigint/include/gyldan/bigint/detail/value.h",
+   "group": "gyldan-bigint",
+   "bytes": 8579,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8688,
+    "py": 9168,
+    "nodejs": 9408,
+    "powershell": 9168,
+    "bare": 8688
+   }
+  },
+  {
+   "path": "gyldan-bigint/include/gyldan/bigint/errors.h",
+   "group": "gyldan-bigint",
+   "bytes": 2896,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2999,
+    "py": 3195,
+    "nodejs": 3293,
+    "powershell": 3195,
+    "bare": 2999
+   }
+  },
+  {
+   "path": "gyldan-bigint/include/gyldan/bigint/sign.h",
+   "group": "gyldan-bigint",
+   "bytes": 356,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 457,
+    "py": 487,
+    "nodejs": 502,
+    "powershell": 487,
+    "bare": 457
+   }
+  },
+  {
+   "path": "gyldan-bplus-tree/CMakeLists.txt",
+   "group": "gyldan-bplus-tree",
+   "bytes": 4892,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4983,
+    "py": 5165,
+    "nodejs": 5256,
+    "powershell": 5165,
+    "bare": 4983
+   }
+  },
+  {
+   "path": "gyldan-bplus-tree/CMakePresets.json",
+   "group": "gyldan-bplus-tree",
+   "bytes": 3337,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3431,
+    "py": 3741,
+    "nodejs": 3896,
+    "powershell": 3741,
+    "bare": 3431
+   }
+  },
+  {
+   "path": "gyldan-bplus-tree/cmake/gyldan-bplus-tree-config.cmake.in",
+   "group": "gyldan-bplus-tree",
+   "bytes": 548,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 664,
+    "py": 694,
+    "nodejs": 709,
+    "powershell": 694,
+    "bare": 664
+   }
+  },
+  {
+   "path": "gyldan-bplus-tree/include/gyldan/bplus_tree/binding.h",
+   "group": "gyldan-bplus-tree",
+   "bytes": 16645,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 16757,
+    "py": 17823,
+    "nodejs": 18356,
+    "powershell": 17823,
+    "bare": 16757
+   }
+  },
+  {
+   "path": "gyldan-bplus-tree/include/gyldan/bplus_tree/bplus_tree.h",
+   "group": "gyldan-bplus-tree",
+   "bytes": 38251,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 38366,
+    "py": 40330,
+    "nodejs": 41312,
+    "powershell": 40330,
+    "bare": 38366
+   }
+  },
+  {
+   "path": "gyldan-bplus-tree/include/gyldan/bplus_tree/fixed_keys.h",
+   "group": "gyldan-bplus-tree",
+   "bytes": 2502,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2617,
+    "py": 2749,
+    "nodejs": 2815,
+    "powershell": 2749,
+    "bare": 2617
+   }
+  },
+  {
+   "path": "gyldan-bplus-tree/include/gyldan/bplus_tree/intern_pool.h",
+   "group": "gyldan-bplus-tree",
+   "bytes": 3720,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3836,
+    "py": 4052,
+    "nodejs": 4160,
+    "powershell": 4052,
+    "bare": 3836
+   }
+  },
+  {
+   "path": "gyldan-bplus-tree/include/gyldan/bplus_tree/nodes.h",
+   "group": "gyldan-bplus-tree",
+   "bytes": 604,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 714,
+    "py": 752,
+    "nodejs": 771,
+    "powershell": 752,
+    "bare": 714
+   }
+  },
+  {
+   "path": "gyldan-bplus-tree/include/gyldan/bplus_tree/radix_binding.h",
+   "group": "gyldan-bplus-tree",
+   "bytes": 3791,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3909,
+    "py": 4107,
+    "nodejs": 4206,
+    "powershell": 4107,
+    "bare": 3909
+   }
+  },
+  {
+   "path": "gyldan-bplus-tree/include/gyldan/bplus_tree/reference_keys.h",
+   "group": "gyldan-bplus-tree",
+   "bytes": 5663,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5782,
+    "py": 6078,
+    "nodejs": 6226,
+    "powershell": 6078,
+    "bare": 5782
+   }
+  },
+  {
+   "path": "gyldan-bplus-tree/include/gyldan/bplus_tree/types.h",
+   "group": "gyldan-bplus-tree",
+   "bytes": 2214,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2324,
+    "py": 2492,
+    "nodejs": 2576,
+    "powershell": 2492,
+    "bare": 2324
+   }
+  },
+  {
+   "path": "gyldan-catalog/CMakeLists.txt",
+   "group": "gyldan-catalog",
+   "bytes": 2675,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2763,
+    "py": 2859,
+    "nodejs": 2907,
+    "powershell": 2859,
+    "bare": 2763
+   }
+  },
+  {
+   "path": "gyldan-catalog/CMakePresets.json",
+   "group": "gyldan-catalog",
+   "bytes": 2045,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2136,
+    "py": 2332,
+    "nodejs": 2430,
+    "powershell": 2332,
+    "bare": 2136
+   }
+  },
+  {
+   "path": "gyldan-catalog/cmake/gyldan-catalog-config.cmake.in",
+   "group": "gyldan-catalog",
+   "bytes": 188,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 298,
+    "py": 310,
+    "nodejs": 316,
+    "powershell": 310,
+    "bare": 298
+   }
+  },
+  {
+   "path": "gyldan-catalog/include/gyldan/catalog/catalog.h",
+   "group": "gyldan-catalog",
+   "bytes": 21395,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 21501,
+    "py": 22399,
+    "nodejs": 22848,
+    "powershell": 22399,
+    "bare": 21501
+   }
+  },
+  {
+   "path": "gyldan-catalog/include/gyldan/catalog/file_access.h",
+   "group": "gyldan-catalog",
+   "bytes": 2774,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2884,
+    "py": 3042,
+    "nodejs": 3121,
+    "powershell": 3042,
+    "bare": 2884
+   }
+  },
+  {
+   "path": "gyldan-catalog/include/gyldan/catalog/header.h",
+   "group": "gyldan-catalog",
+   "bytes": 15277,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 15382,
+    "py": 16038,
+    "nodejs": 16366,
+    "powershell": 16038,
+    "bare": 15382
+   }
+  },
+  {
+   "path": "gyldan-catalog/include/gyldan/catalog/inventory.h",
+   "group": "gyldan-catalog",
+   "bytes": 23465,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 23573,
+    "py": 24783,
+    "nodejs": 25388,
+    "powershell": 24783,
+    "bare": 23573
+   }
+  },
+  {
+   "path": "gyldan-catalog/include/gyldan/catalog/kind_readers.h",
+   "group": "gyldan-catalog",
+   "bytes": 4926,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5037,
+    "py": 5323,
+    "nodejs": 5466,
+    "powershell": 5323,
+    "bare": 5037
+   }
+  },
+  {
+   "path": "gyldan-catalog/include/gyldan/catalog/names.h",
+   "group": "gyldan-catalog",
+   "bytes": 6299,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6403,
+    "py": 6773,
+    "nodejs": 6958,
+    "powershell": 6773,
+    "bare": 6403
+   }
+  },
+  {
+   "path": "gyldan-catalog/include/gyldan/catalog/types.h",
+   "group": "gyldan-catalog",
+   "bytes": 10268,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 10372,
+    "py": 11108,
+    "nodejs": 11476,
+    "powershell": 11108,
+    "bare": 10372
+   }
+  },
+  {
+   "path": "gyldan-core/CMakeLists.txt",
+   "group": "gyldan-core",
+   "bytes": 4566,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4651,
+    "py": 4819,
+    "nodejs": 4903,
+    "powershell": 4819,
+    "bare": 4651
+   }
+  },
+  {
+   "path": "gyldan-core/CMakePresets.json",
+   "group": "gyldan-core",
+   "bytes": 2045,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2133,
+    "py": 2329,
+    "nodejs": 2427,
+    "powershell": 2329,
+    "bare": 2133
+   }
+  },
+  {
+   "path": "gyldan-core/cmake/gyldan-core-config.cmake.in",
+   "group": "gyldan-core",
+   "bytes": 262,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 366,
+    "py": 382,
+    "nodejs": 390,
+    "powershell": 382,
+    "bare": 366
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/builtins.h",
+   "group": "gyldan-core",
+   "bytes": 6565,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6666,
+    "py": 6922,
+    "nodejs": 7050,
+    "powershell": 6922,
+    "bare": 6666
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/condition.h",
+   "group": "gyldan-core",
+   "bytes": 5509,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5611,
+    "py": 5917,
+    "nodejs": 6070,
+    "powershell": 5917,
+    "bare": 5611
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/conformance/graph_suite.h",
+   "group": "gyldan-core",
+   "bytes": 25623,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 25739,
+    "py": 26917,
+    "nodejs": 27506,
+    "powershell": 26917,
+    "bare": 25739
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/conformance/suite.h",
+   "group": "gyldan-core",
+   "bytes": 17166,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 17276,
+    "py": 18082,
+    "nodejs": 18485,
+    "powershell": 18082,
+    "bare": 17276
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/core.h",
+   "group": "gyldan-core",
+   "bytes": 614,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 711,
+    "py": 755,
+    "nodejs": 777,
+    "powershell": 755,
+    "bare": 711
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/cursor.h",
+   "group": "gyldan-core",
+   "bytes": 7531,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7630,
+    "py": 8114,
+    "nodejs": 8356,
+    "powershell": 8114,
+    "bare": 7630
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/definition.h",
+   "group": "gyldan-core",
+   "bytes": 1153,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1256,
+    "py": 1342,
+    "nodejs": 1385,
+    "powershell": 1342,
+    "bare": 1256
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/errors.h",
+   "group": "gyldan-core",
+   "bytes": 9462,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 9561,
+    "py": 10257,
+    "nodejs": 10605,
+    "powershell": 10257,
+    "bare": 9561
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/generated/cpp/api.hpp",
+   "group": "gyldan-core",
+   "bytes": 98421,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 98533,
+    "py": 101251,
+    "nodejs": 102610,
+    "powershell": 101251,
+    "bare": 98533
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/generated/cpp/foundation.cpp",
+   "group": "gyldan-core",
+   "bytes": 274,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 393,
+    "py": 413,
+    "nodejs": 423,
+    "powershell": 413,
+    "bare": 393
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/generated/cpp/taut/cbor.hpp",
+   "group": "gyldan-core",
+   "bytes": 36236,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 36354,
+    "py": 38144,
+    "nodejs": 39039,
+    "powershell": 38144,
+    "bare": 36354
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/generated/cpp/taut/descriptors.hpp",
+   "group": "gyldan-core",
+   "bytes": 23484,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 23609,
+    "py": 24349,
+    "nodejs": 24719,
+    "powershell": 24349,
+    "bare": 23609
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/generated/cpp/taut/ext.hpp",
+   "group": "gyldan-core",
+   "bytes": 7238,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7355,
+    "py": 7741,
+    "nodejs": 7934,
+    "powershell": 7741,
+    "bare": 7355
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/generated/cpp/taut/foundation.hpp",
+   "group": "gyldan-core",
+   "bytes": 790,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 914,
+    "py": 956,
+    "nodejs": 977,
+    "powershell": 956,
+    "bare": 914
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/generated/cpp/taut/reports.hpp",
+   "group": "gyldan-core",
+   "bytes": 7248,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7369,
+    "py": 7627,
+    "nodejs": 7756,
+    "powershell": 7627,
+    "bare": 7369
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/graph.h",
+   "group": "gyldan-core",
+   "bytes": 35020,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 35118,
+    "py": 36954,
+    "nodejs": 37872,
+    "powershell": 36954,
+    "bare": 35118
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/handle.h",
+   "group": "gyldan-core",
+   "bytes": 19421,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 19520,
+    "py": 20502,
+    "nodejs": 20993,
+    "powershell": 20502,
+    "bare": 19520
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/hash.h",
+   "group": "gyldan-core",
+   "bytes": 3221,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3318,
+    "py": 3516,
+    "nodejs": 3615,
+    "powershell": 3516,
+    "bare": 3318
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/history.h",
+   "group": "gyldan-core",
+   "bytes": 4963,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5063,
+    "py": 5367,
+    "nodejs": 5519,
+    "powershell": 5367,
+    "bare": 5063
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/identities.h",
+   "group": "gyldan-core",
+   "bytes": 2290,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2393,
+    "py": 2547,
+    "nodejs": 2624,
+    "powershell": 2547,
+    "bare": 2393
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/key.h",
+   "group": "gyldan-core",
+   "bytes": 7071,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7167,
+    "py": 7601,
+    "nodejs": 7818,
+    "powershell": 7601,
+    "bare": 7167
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/migration.h",
+   "group": "gyldan-core",
+   "bytes": 10574,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 10676,
+    "py": 11414,
+    "nodejs": 11783,
+    "powershell": 11414,
+    "bare": 10676
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/migration_encoding.h",
+   "group": "gyldan-core",
+   "bytes": 17765,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 17876,
+    "py": 18756,
+    "nodejs": 19196,
+    "powershell": 18756,
+    "bare": 17876
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/numbers.h",
+   "group": "gyldan-core",
+   "bytes": 5200,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5300,
+    "py": 5624,
+    "nodejs": 5786,
+    "powershell": 5624,
+    "bare": 5300
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/query_binding.h",
+   "group": "gyldan-core",
+   "bytes": 3741,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3847,
+    "py": 4061,
+    "nodejs": 4168,
+    "powershell": 4061,
+    "bare": 3847
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/query_order.h",
+   "group": "gyldan-core",
+   "bytes": 401,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 505,
+    "py": 537,
+    "nodejs": 553,
+    "powershell": 537,
+    "bare": 505
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/record_codec.h",
+   "group": "gyldan-core",
+   "bytes": 19436,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 19541,
+    "py": 20713,
+    "nodejs": 21299,
+    "powershell": 20713,
+    "bare": 19541
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/recorded_unit.h",
+   "group": "gyldan-core",
+   "bytes": 3147,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3253,
+    "py": 3409,
+    "nodejs": 3487,
+    "powershell": 3409,
+    "bare": 3253
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/records.h",
+   "group": "gyldan-core",
+   "bytes": 8449,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8549,
+    "py": 9083,
+    "nodejs": 9350,
+    "powershell": 9083,
+    "bare": 8549
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/storage.h",
+   "group": "gyldan-core",
+   "bytes": 1391,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1491,
+    "py": 1581,
+    "nodejs": 1626,
+    "powershell": 1581,
+    "bare": 1491
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/traits.h",
+   "group": "gyldan-core",
+   "bytes": 437,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 536,
+    "py": 568,
+    "nodejs": 584,
+    "powershell": 568,
+    "bare": 536
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/types.h",
+   "group": "gyldan-core",
+   "bytes": 1497,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1595,
+    "py": 1699,
+    "nodejs": 1751,
+    "powershell": 1699,
+    "bare": 1595
+   }
+  },
+  {
+   "path": "gyldan-core/include/gyldan/core/value.h",
+   "group": "gyldan-core",
+   "bytes": 5918,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6016,
+    "py": 6446,
+    "nodejs": 6661,
+    "powershell": 6446,
+    "bare": 6016
+   }
+  },
+  {
+   "path": "gyldan-core/schema/records.taut.py",
+   "group": "gyldan-core",
+   "bytes": 2794,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2887,
+    "py": 2951,
+    "nodejs": 2983,
+    "powershell": 2951,
+    "bare": 2887
+   }
+  },
+  {
+   "path": "gyldan-core-py/CMakeLists.txt",
+   "group": "gyldan-core-py",
+   "bytes": 506,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 594,
+    "py": 612,
+    "nodejs": 621,
+    "powershell": 612,
+    "bare": 594
+   }
+  },
+  {
+   "path": "gyldan-core-py/CMakePresets.json",
+   "group": "gyldan-core-py",
+   "bytes": 279,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 370,
+    "py": 386,
+    "nodejs": 394,
+    "powershell": 386,
+    "bare": 370
+   }
+  },
+  {
+   "path": "gyldan-core-py/pyproject.toml",
+   "group": "gyldan-core-py",
+   "bytes": 561,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 649,
+    "py": 697,
+    "nodejs": 721,
+    "powershell": 697,
+    "bare": 649
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/__init__.py",
+   "group": "gyldan-core-py",
+   "bytes": 3054,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3155,
+    "py": 3447,
+    "nodejs": 3593,
+    "powershell": 3447,
+    "bare": 3155
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/_property_validator.py",
+   "group": "gyldan-core-py",
+   "bytes": 1776,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1888,
+    "py": 2002,
+    "nodejs": 2059,
+    "powershell": 2002,
+    "bare": 1888
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/builtins.py",
+   "group": "gyldan-core-py",
+   "bytes": 2325,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2426,
+    "py": 2650,
+    "nodejs": 2762,
+    "powershell": 2650,
+    "bare": 2426
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/catalog.py",
+   "group": "gyldan-core-py",
+   "bytes": 4230,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4330,
+    "py": 4578,
+    "nodejs": 4702,
+    "powershell": 4578,
+    "bare": 4330
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/changes.py",
+   "group": "gyldan-core-py",
+   "bytes": 9254,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 9354,
+    "py": 9934,
+    "nodejs": 10224,
+    "powershell": 9934,
+    "bare": 9354
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/conditions.py",
+   "group": "gyldan-core-py",
+   "bytes": 359,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 462,
+    "py": 496,
+    "nodejs": 513,
+    "powershell": 496,
+    "bare": 462
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/conformance/__init__.py",
+   "group": "gyldan-core-py",
+   "bytes": 80,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 193,
+    "py": 197,
+    "nodejs": 199,
+    "powershell": 197,
+    "bare": 193
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/conformance/cases.py",
+   "group": "gyldan-core-py",
+   "bytes": 15815,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 15925,
+    "py": 16685,
+    "nodejs": 17065,
+    "powershell": 16685,
+    "bare": 15925
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/conformance/catalog_cases.py",
+   "group": "gyldan-core-py",
+   "bytes": 4104,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4222,
+    "py": 4446,
+    "nodejs": 4558,
+    "powershell": 4446,
+    "bare": 4222
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/conformance/layer_cases.py",
+   "group": "gyldan-core-py",
+   "bytes": 9837,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 9953,
+    "py": 10371,
+    "nodejs": 10580,
+    "powershell": 10371,
+    "bare": 9953
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/conformance/lens_cases.py",
+   "group": "gyldan-core-py",
+   "bytes": 42582,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 42697,
+    "py": 44729,
+    "nodejs": 45745,
+    "powershell": 44729,
+    "bare": 42697
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/conformance/lens_fixture.py",
+   "group": "gyldan-core-py",
+   "bytes": 9475,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 9592,
+    "py": 10090,
+    "nodejs": 10339,
+    "powershell": 10090,
+    "bare": 9592
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/conformance/lens_scale.py",
+   "group": "gyldan-core-py",
+   "bytes": 7716,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7831,
+    "py": 8217,
+    "nodejs": 8410,
+    "powershell": 8217,
+    "bare": 7831
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/conformance/query_cases.py",
+   "group": "gyldan-core-py",
+   "bytes": 15420,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 15536,
+    "py": 16258,
+    "nodejs": 16619,
+    "powershell": 16258,
+    "bare": 15536
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/errors.py",
+   "group": "gyldan-core-py",
+   "bytes": 2691,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2790,
+    "py": 2952,
+    "nodejs": 3033,
+    "powershell": 2952,
+    "bare": 2790
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/graph.py",
+   "group": "gyldan-core-py",
+   "bytes": 26616,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 26714,
+    "py": 28250,
+    "nodejs": 29018,
+    "powershell": 28250,
+    "bare": 26714
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/interfaces.py",
+   "group": "gyldan-core-py",
+   "bytes": 10630,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 10733,
+    "py": 11395,
+    "nodejs": 11726,
+    "powershell": 11395,
+    "bare": 10733
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/logging.py",
+   "group": "gyldan-core-py",
+   "bytes": 895,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 995,
+    "py": 1053,
+    "nodejs": 1082,
+    "powershell": 1053,
+    "bare": 995
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/migrations.py",
+   "group": "gyldan-core-py",
+   "bytes": 15798,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 15901,
+    "py": 17037,
+    "nodejs": 17605,
+    "powershell": 17037,
+    "bare": 15901
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/query.py",
+   "group": "gyldan-core-py",
+   "bytes": 7252,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7350,
+    "py": 7840,
+    "nodejs": 8085,
+    "powershell": 7840,
+    "bare": 7350
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/validation.py",
+   "group": "gyldan-core-py",
+   "bytes": 182,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 285,
+    "py": 297,
+    "nodejs": 303,
+    "powershell": 297,
+    "bare": 285
+   }
+  },
+  {
+   "path": "gyldan-core-py/src/gyldan_core/values.py",
+   "group": "gyldan-core-py",
+   "bytes": 7125,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7224,
+    "py": 7720,
+    "nodejs": 7968,
+    "powershell": 7720,
+    "bare": 7224
+   }
+  },
+  {
+   "path": "gyldan-engine/CMakeLists.txt",
+   "group": "gyldan-engine",
+   "bytes": 4107,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4194,
+    "py": 4352,
+    "nodejs": 4431,
+    "powershell": 4352,
+    "bare": 4194
+   }
+  },
+  {
+   "path": "gyldan-engine/CMakePresets.json",
+   "group": "gyldan-engine",
+   "bytes": 2570,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2660,
+    "py": 2902,
+    "nodejs": 3023,
+    "powershell": 2902,
+    "bare": 2660
+   }
+  },
+  {
+   "path": "gyldan-engine/cmake/gyldan-engine-config.cmake.in",
+   "group": "gyldan-engine",
+   "bytes": 499,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 607,
+    "py": 633,
+    "nodejs": 646,
+    "powershell": 633,
+    "bare": 607
+   }
+  },
+  {
+   "path": "gyldan-engine/cmake/read-index-off/gyldan/engine/read_index_default.h",
+   "group": "gyldan-engine",
+   "bytes": 739,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 867,
+    "py": 907,
+    "nodejs": 927,
+    "powershell": 907,
+    "bare": 867
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/configured_storage.h",
+   "group": "gyldan-engine",
+   "bytes": 257,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 372,
+    "py": 388,
+    "nodejs": 396,
+    "powershell": 388,
+    "bare": 372
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/core_history.h",
+   "group": "gyldan-engine",
+   "bytes": 3989,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4098,
+    "py": 4348,
+    "nodejs": 4473,
+    "powershell": 4348,
+    "bare": 4098
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/database.h",
+   "group": "gyldan-engine",
+   "bytes": 233328,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 233433,
+    "py": 242865,
+    "nodejs": 247581,
+    "powershell": 242865,
+    "bare": 233433
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/database_history.h",
+   "group": "gyldan-engine",
+   "bytes": 19023,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 19136,
+    "py": 20076,
+    "nodejs": 20546,
+    "powershell": 20076,
+    "bare": 19136
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/errors.h",
+   "group": "gyldan-engine",
+   "bytes": 1226,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1329,
+    "py": 1405,
+    "nodejs": 1443,
+    "powershell": 1405,
+    "bare": 1329
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/history.h",
+   "group": "gyldan-engine",
+   "bytes": 12911,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 13015,
+    "py": 13643,
+    "nodejs": 13957,
+    "powershell": 13643,
+    "bare": 13015
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/journal.h",
+   "group": "gyldan-engine",
+   "bytes": 10657,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 10761,
+    "py": 11415,
+    "nodejs": 11742,
+    "powershell": 11415,
+    "bare": 10761
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/merge.h",
+   "group": "gyldan-engine",
+   "bytes": 16488,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 16590,
+    "py": 17370,
+    "nodejs": 17760,
+    "powershell": 17370,
+    "bare": 16590
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/migration.h",
+   "group": "gyldan-engine",
+   "bytes": 77388,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 77494,
+    "py": 81192,
+    "nodejs": 83041,
+    "powershell": 81192,
+    "bare": 77494
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/migration_manifest.h",
+   "group": "gyldan-engine",
+   "bytes": 4431,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4546,
+    "py": 4778,
+    "nodejs": 4894,
+    "powershell": 4778,
+    "bare": 4546
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/migration_merge.h",
+   "group": "gyldan-engine",
+   "bytes": 29611,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 29723,
+    "py": 31027,
+    "nodejs": 31679,
+    "powershell": 31027,
+    "bare": 29723
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/migration_metadata.h",
+   "group": "gyldan-engine",
+   "bytes": 54777,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 54892,
+    "py": 57608,
+    "nodejs": 58966,
+    "powershell": 57608,
+    "bare": 54892
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/migration_publication.h",
+   "group": "gyldan-engine",
+   "bytes": 19929,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 20047,
+    "py": 20961,
+    "nodejs": 21418,
+    "powershell": 20961,
+    "bare": 20047
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/migration_read.h",
+   "group": "gyldan-engine",
+   "bytes": 22415,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 22526,
+    "py": 23494,
+    "nodejs": 23978,
+    "powershell": 23494,
+    "bare": 22526
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/migration_resolution.h",
+   "group": "gyldan-engine",
+   "bytes": 17489,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 17606,
+    "py": 18396,
+    "nodejs": 18791,
+    "powershell": 18396,
+    "bare": 17606
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/model_layout.h",
+   "group": "gyldan-engine",
+   "bytes": 22490,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 22599,
+    "py": 23681,
+    "nodejs": 24222,
+    "powershell": 23681,
+    "bare": 22599
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/model_view.h",
+   "group": "gyldan-engine",
+   "bytes": 26286,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 26393,
+    "py": 27763,
+    "nodejs": 28448,
+    "powershell": 27763,
+    "bare": 26393
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/pending_trie.h",
+   "group": "gyldan-engine",
+   "bytes": 10199,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 10308,
+    "py": 10854,
+    "nodejs": 11127,
+    "powershell": 10854,
+    "bare": 10308
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/query.h",
+   "group": "gyldan-engine",
+   "bytes": 20525,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 20627,
+    "py": 21633,
+    "nodejs": 22136,
+    "powershell": 21633,
+    "bare": 20627
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/read_index.h",
+   "group": "gyldan-engine",
+   "bytes": 29716,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 29823,
+    "py": 31537,
+    "nodejs": 32394,
+    "powershell": 31537,
+    "bare": 29823
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/read_index_build.h",
+   "group": "gyldan-engine",
+   "bytes": 495,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 608,
+    "py": 634,
+    "nodejs": 647,
+    "powershell": 634,
+    "bare": 608
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/read_index_default.h",
+   "group": "gyldan-engine",
+   "bytes": 746,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 861,
+    "py": 899,
+    "nodejs": 918,
+    "powershell": 899,
+    "bare": 861
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/read_index_derived.h",
+   "group": "gyldan-engine",
+   "bytes": 6317,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6432,
+    "py": 6800,
+    "nodejs": 6984,
+    "powershell": 6800,
+    "bare": 6432
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/read_index_entry.h",
+   "group": "gyldan-engine",
+   "bytes": 2767,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2880,
+    "py": 3048,
+    "nodejs": 3132,
+    "powershell": 3048,
+    "bare": 2880
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/replay.h",
+   "group": "gyldan-engine",
+   "bytes": 20685,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 20788,
+    "py": 21714,
+    "nodejs": 22177,
+    "powershell": 21714,
+    "bare": 20788
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/schema.h",
+   "group": "gyldan-engine",
+   "bytes": 26807,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 26910,
+    "py": 28246,
+    "nodejs": 28914,
+    "powershell": 28246,
+    "bare": 26910
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/storage.h",
+   "group": "gyldan-engine",
+   "bytes": 28248,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 28352,
+    "py": 29654,
+    "nodejs": 30305,
+    "powershell": 29654,
+    "bare": 28352
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/transaction.h",
+   "group": "gyldan-engine",
+   "bytes": 31586,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 31694,
+    "py": 33126,
+    "nodejs": 33842,
+    "powershell": 33126,
+    "bare": 31694
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/unit_metadata.h",
+   "group": "gyldan-engine",
+   "bytes": 34057,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 34167,
+    "py": 35653,
+    "nodejs": 36396,
+    "powershell": 35653,
+    "bare": 34167
+   }
+  },
+  {
+   "path": "gyldan-engine/include/gyldan/engine/value_codec.h",
+   "group": "gyldan-engine",
+   "bytes": 8422,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8530,
+    "py": 8986,
+    "nodejs": 9214,
+    "powershell": 8986,
+    "bare": 8530
+   }
+  },
+  {
+   "path": "gyldan-files/CMakeLists.txt",
+   "group": "gyldan-files",
+   "bytes": 3950,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4036,
+    "py": 4186,
+    "nodejs": 4261,
+    "powershell": 4186,
+    "bare": 4036
+   }
+  },
+  {
+   "path": "gyldan-files/CMakePresets.json",
+   "group": "gyldan-files",
+   "bytes": 2045,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2134,
+    "py": 2330,
+    "nodejs": 2428,
+    "powershell": 2330,
+    "bare": 2134
+   }
+  },
+  {
+   "path": "gyldan-files/cmake/gyldan-files-config.cmake.in",
+   "group": "gyldan-files",
+   "bytes": 209,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 315,
+    "py": 329,
+    "nodejs": 336,
+    "powershell": 329,
+    "bare": 315
+   }
+  },
+  {
+   "path": "gyldan-files/include/gyldan/files/append_file.h",
+   "group": "gyldan-files",
+   "bytes": 2461,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2567,
+    "py": 2711,
+    "nodejs": 2783,
+    "powershell": 2711,
+    "bare": 2567
+   }
+  },
+  {
+   "path": "gyldan-files/include/gyldan/files/basic_file.h",
+   "group": "gyldan-files",
+   "bytes": 10258,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 10363,
+    "py": 10987,
+    "nodejs": 11299,
+    "powershell": 10987,
+    "bare": 10363
+   }
+  },
+  {
+   "path": "gyldan-files/include/gyldan/files/basic_folder.h",
+   "group": "gyldan-files",
+   "bytes": 24553,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 24660,
+    "py": 25926,
+    "nodejs": 26559,
+    "powershell": 25926,
+    "bare": 24660
+   }
+  },
+  {
+   "path": "gyldan-files/include/gyldan/files/detail/native.h",
+   "group": "gyldan-files",
+   "bytes": 3595,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3703,
+    "py": 3851,
+    "nodejs": 3925,
+    "powershell": 3851,
+    "bare": 3703
+   }
+  },
+  {
+   "path": "gyldan-files/include/gyldan/files/diagnostics.h",
+   "group": "gyldan-files",
+   "bytes": 1226,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1332,
+    "py": 1412,
+    "nodejs": 1452,
+    "powershell": 1412,
+    "bare": 1332
+   }
+  },
+  {
+   "path": "gyldan-files/include/gyldan/files/faults.h",
+   "group": "gyldan-files",
+   "bytes": 1851,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1952,
+    "py": 2080,
+    "nodejs": 2144,
+    "powershell": 2080,
+    "bare": 1952
+   }
+  },
+  {
+   "path": "gyldan-files/include/gyldan/files/files.h",
+   "group": "gyldan-files",
+   "bytes": 14415,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 14515,
+    "py": 15331,
+    "nodejs": 15739,
+    "powershell": 15331,
+    "bare": 14515
+   }
+  },
+  {
+   "path": "gyldan-files/include/gyldan/files/memory.h",
+   "group": "gyldan-files",
+   "bytes": 33450,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 33551,
+    "py": 35175,
+    "nodejs": 35987,
+    "powershell": 35175,
+    "bare": 33551
+   }
+  },
+  {
+   "path": "gyldan-files/include/gyldan/files/names.h",
+   "group": "gyldan-files",
+   "bytes": 5437,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5537,
+    "py": 5879,
+    "nodejs": 6050,
+    "powershell": 5879,
+    "bare": 5537
+   }
+  },
+  {
+   "path": "gyldan-files/include/gyldan/files/types.h",
+   "group": "gyldan-files",
+   "bytes": 16856,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 16956,
+    "py": 18208,
+    "nodejs": 18834,
+    "powershell": 18208,
+    "bare": 16956
+   }
+  },
+  {
+   "path": "gyldan-files/platform/linux/native_operations.cpp",
+   "group": "gyldan-files",
+   "bytes": 3281,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3389,
+    "py": 3581,
+    "nodejs": 3677,
+    "powershell": 3581,
+    "bare": 3389
+   }
+  },
+  {
+   "path": "gyldan-files/platform/macos/native_operations.cpp",
+   "group": "gyldan-files",
+   "bytes": 3747,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3855,
+    "py": 4067,
+    "nodejs": 4173,
+    "powershell": 4067,
+    "bare": 3855
+   }
+  },
+  {
+   "path": "gyldan-files/platform/posix/native.inc",
+   "group": "gyldan-files",
+   "bytes": 23161,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 23258,
+    "py": 24592,
+    "nodejs": 25259,
+    "powershell": 24592,
+    "bare": 23258
+   }
+  },
+  {
+   "path": "gyldan-files/platform/windows/native_operations.cpp",
+   "group": "gyldan-files",
+   "bytes": 32606,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 32716,
+    "py": 34318,
+    "nodejs": 35119,
+    "powershell": 34318,
+    "bare": 32716
+   }
+  },
+  {
+   "path": "gyldan-fsmon/CMakeLists.txt",
+   "group": "gyldan-fsmon",
+   "bytes": 4002,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4088,
+    "py": 4282,
+    "nodejs": 4379,
+    "powershell": 4282,
+    "bare": 4088
+   }
+  },
+  {
+   "path": "gyldan-fsmon/CMakePresets.json",
+   "group": "gyldan-fsmon",
+   "bytes": 2879,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2968,
+    "py": 3144,
+    "nodejs": 3232,
+    "powershell": 3144,
+    "bare": 2968
+   }
+  },
+  {
+   "path": "gyldan-fsmon/cmake/gyldan-fsmon-config.cmake.in",
+   "group": "gyldan-fsmon",
+   "bytes": 215,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 321,
+    "py": 335,
+    "nodejs": 342,
+    "powershell": 335,
+    "bare": 321
+   }
+  },
+  {
+   "path": "gyldan-fsmon/include/gyldan/fsmon/directory_watch.h",
+   "group": "gyldan-fsmon",
+   "bytes": 3707,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3817,
+    "py": 3991,
+    "nodejs": 4078,
+    "powershell": 3991,
+    "bare": 3817
+   }
+  },
+  {
+   "path": "gyldan-fsmon/include/gyldan/fsmon/errors.h",
+   "group": "gyldan-fsmon",
+   "bytes": 494,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 595,
+    "py": 623,
+    "nodejs": 637,
+    "powershell": 623,
+    "bare": 595
+   }
+  },
+  {
+   "path": "gyldan-fsmon/platform/linux/directory_watch.cpp",
+   "group": "gyldan-fsmon",
+   "bytes": 5867,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5973,
+    "py": 6337,
+    "nodejs": 6519,
+    "powershell": 6337,
+    "bare": 5973
+   }
+  },
+  {
+   "path": "gyldan-fsmon/platform/linux/event_mask.h",
+   "group": "gyldan-fsmon",
+   "bytes": 1125,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1224,
+    "py": 1284,
+    "nodejs": 1314,
+    "powershell": 1284,
+    "bare": 1224
+   }
+  },
+  {
+   "path": "gyldan-fsmon/platform/macos/directory_watch.cpp",
+   "group": "gyldan-fsmon",
+   "bytes": 6935,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7041,
+    "py": 7435,
+    "nodejs": 7632,
+    "powershell": 7435,
+    "bare": 7041
+   }
+  },
+  {
+   "path": "gyldan-fsmon/platform/macos/event_flags.h",
+   "group": "gyldan-fsmon",
+   "bytes": 1100,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1200,
+    "py": 1256,
+    "nodejs": 1284,
+    "powershell": 1256,
+    "bare": 1200
+   }
+  },
+  {
+   "path": "gyldan-fsmon/platform/posix/support.h",
+   "group": "gyldan-fsmon",
+   "bytes": 1964,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2060,
+    "py": 2166,
+    "nodejs": 2219,
+    "powershell": 2166,
+    "bare": 2060
+   }
+  },
+  {
+   "path": "gyldan-fsmon/platform/windows/completion.h",
+   "group": "gyldan-fsmon",
+   "bytes": 2374,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2475,
+    "py": 2609,
+    "nodejs": 2676,
+    "powershell": 2609,
+    "bare": 2475
+   }
+  },
+  {
+   "path": "gyldan-fsmon/platform/windows/directory_watch.cpp",
+   "group": "gyldan-fsmon",
+   "bytes": 11260,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 11368,
+    "py": 12016,
+    "nodejs": 12340,
+    "powershell": 12016,
+    "bare": 11368
+   }
+  },
+  {
+   "path": "gyldan-fsmon/src/directory_watch.cpp",
+   "group": "gyldan-fsmon",
+   "bytes": 2881,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2976,
+    "py": 3154,
+    "nodejs": 3243,
+    "powershell": 3154,
+    "bare": 2976
+   }
+  },
+  {
+   "path": "gyldan-fsmon/src/native_watch.h",
+   "group": "gyldan-fsmon",
+   "bytes": 1059,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1149,
+    "py": 1205,
+    "nodejs": 1233,
+    "powershell": 1205,
+    "bare": 1149
+   }
+  },
+  {
+   "path": "gyldan-fsmon/src/pending.h",
+   "group": "gyldan-fsmon",
+   "bytes": 1800,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1885,
+    "py": 2013,
+    "nodejs": 2077,
+    "powershell": 2013,
+    "bare": 1885
+   }
+  },
+  {
+   "path": "gyldan-generations/CMakeLists.txt",
+   "group": "gyldan-generations",
+   "bytes": 4094,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4186,
+    "py": 4342,
+    "nodejs": 4420,
+    "powershell": 4342,
+    "bare": 4186
+   }
+  },
+  {
+   "path": "gyldan-generations/CMakePresets.json",
+   "group": "gyldan-generations",
+   "bytes": 2623,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2718,
+    "py": 2962,
+    "nodejs": 3084,
+    "powershell": 2962,
+    "bare": 2718
+   }
+  },
+  {
+   "path": "gyldan-generations/cmake/gyldan-generations-config.cmake.in",
+   "group": "gyldan-generations",
+   "bytes": 238,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 356,
+    "py": 370,
+    "nodejs": 377,
+    "powershell": 370,
+    "bare": 356
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/address_table.h",
+   "group": "gyldan-generations",
+   "bytes": 2251,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2371,
+    "py": 2499,
+    "nodejs": 2563,
+    "powershell": 2499,
+    "bare": 2371
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/allocation.h",
+   "group": "gyldan-generations",
+   "bytes": 7488,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7605,
+    "py": 7937,
+    "nodejs": 8103,
+    "powershell": 7937,
+    "bare": 7605
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/allocation_index.h",
+   "group": "gyldan-generations",
+   "bytes": 4789,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4912,
+    "py": 5132,
+    "nodejs": 5242,
+    "powershell": 5132,
+    "bare": 4912
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/bootstrap.h",
+   "group": "gyldan-generations",
+   "bytes": 1531,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1647,
+    "py": 1715,
+    "nodejs": 1749,
+    "powershell": 1715,
+    "bare": 1647
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/checkpoint.h",
+   "group": "gyldan-generations",
+   "bytes": 5127,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5244,
+    "py": 5496,
+    "nodejs": 5622,
+    "powershell": 5496,
+    "bare": 5244
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/descriptor.h",
+   "group": "gyldan-generations",
+   "bytes": 3419,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3536,
+    "py": 3710,
+    "nodejs": 3797,
+    "powershell": 3710,
+    "bare": 3536
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/generation.h",
+   "group": "gyldan-generations",
+   "bytes": 8746,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8863,
+    "py": 9321,
+    "nodejs": 9550,
+    "powershell": 9321,
+    "bare": 8863
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/generations.h",
+   "group": "gyldan-generations",
+   "bytes": 51,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 169,
+    "py": 175,
+    "nodejs": 178,
+    "powershell": 175,
+    "bare": 169
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/heap_lock.h",
+   "group": "gyldan-generations",
+   "bytes": 781,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 897,
+    "py": 963,
+    "nodejs": 996,
+    "powershell": 963,
+    "bare": 897
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/heap_segments.h",
+   "group": "gyldan-generations",
+   "bytes": 8262,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8382,
+    "py": 8796,
+    "nodejs": 9003,
+    "powershell": 8796,
+    "bare": 8382
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/segment_pointer.h",
+   "group": "gyldan-generations",
+   "bytes": 13826,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 13948,
+    "py": 14698,
+    "nodejs": 15073,
+    "powershell": 14698,
+    "bare": 13948
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/segment_space.h",
+   "group": "gyldan-generations",
+   "bytes": 4628,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4748,
+    "py": 5022,
+    "nodejs": 5159,
+    "powershell": 5022,
+    "bare": 4748
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/store.h",
+   "group": "gyldan-generations",
+   "bytes": 28257,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 28369,
+    "py": 29789,
+    "nodejs": 30499,
+    "powershell": 29789,
+    "bare": 28369
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/types.h",
+   "group": "gyldan-generations",
+   "bytes": 8872,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8984,
+    "py": 9564,
+    "nodejs": 9854,
+    "powershell": 9564,
+    "bare": 8984
+   }
+  },
+  {
+   "path": "gyldan-generations/include/gyldan/generations/writer.h",
+   "group": "gyldan-generations",
+   "bytes": 18089,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 18202,
+    "py": 19072,
+    "nodejs": 19507,
+    "powershell": 19072,
+    "bare": 18202
+   }
+  },
+  {
+   "path": "gyldan-grow-list/CMakeLists.txt",
+   "group": "gyldan-grow-list",
+   "bytes": 5051,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5141,
+    "py": 5319,
+    "nodejs": 5408,
+    "powershell": 5319,
+    "bare": 5141
+   }
+  },
+  {
+   "path": "gyldan-grow-list/CMakePresets.json",
+   "group": "gyldan-grow-list",
+   "bytes": 1392,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1485,
+    "py": 1529,
+    "nodejs": 1551,
+    "powershell": 1529,
+    "bare": 1485
+   }
+  },
+  {
+   "path": "gyldan-grow-list/cmake/gyldan-grow-list-config.cmake.in",
+   "group": "gyldan-grow-list",
+   "bytes": 202,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 316,
+    "py": 328,
+    "nodejs": 334,
+    "powershell": 328,
+    "bare": 316
+   }
+  },
+  {
+   "path": "gyldan-grow-list/include/gyldan/grow_list/detail/slot.h",
+   "group": "gyldan-grow-list",
+   "bytes": 5726,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5840,
+    "py": 6168,
+    "nodejs": 6332,
+    "powershell": 6168,
+    "bare": 5840
+   }
+  },
+  {
+   "path": "gyldan-grow-list/include/gyldan/grow_list/grow_history.h",
+   "group": "gyldan-grow-list",
+   "bytes": 6773,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6888,
+    "py": 7266,
+    "nodejs": 7455,
+    "powershell": 7266,
+    "bare": 6888
+   }
+  },
+  {
+   "path": "gyldan-grow-list/include/gyldan/grow_list/grow_list.h",
+   "group": "gyldan-grow-list",
+   "bytes": 23952,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 24064,
+    "py": 25252,
+    "nodejs": 25846,
+    "powershell": 25252,
+    "bare": 24064
+   }
+  },
+  {
+   "path": "gyldan-grow-list/include/gyldan/grow_list/radix_slots.h",
+   "group": "gyldan-grow-list",
+   "bytes": 6175,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6289,
+    "py": 6625,
+    "nodejs": 6793,
+    "powershell": 6625,
+    "bare": 6289
+   }
+  },
+  {
+   "path": "gyldan-grow-list/include/gyldan/grow_list/types.h",
+   "group": "gyldan-grow-list",
+   "bytes": 4383,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4491,
+    "py": 4843,
+    "nodejs": 5019,
+    "powershell": 4843,
+    "bare": 4491
+   }
+  },
+  {
+   "path": "gyldan-journal/CMakeLists.txt",
+   "group": "gyldan-journal",
+   "bytes": 2699,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2787,
+    "py": 2883,
+    "nodejs": 2931,
+    "powershell": 2883,
+    "bare": 2787
+   }
+  },
+  {
+   "path": "gyldan-journal/CMakePresets.json",
+   "group": "gyldan-journal",
+   "bytes": 2045,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2136,
+    "py": 2332,
+    "nodejs": 2430,
+    "powershell": 2332,
+    "bare": 2136
+   }
+  },
+  {
+   "path": "gyldan-journal/cmake/gyldan-journal-config.cmake.in",
+   "group": "gyldan-journal",
+   "bytes": 227,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 337,
+    "py": 351,
+    "nodejs": 358,
+    "powershell": 351,
+    "bare": 337
+   }
+  },
+  {
+   "path": "gyldan-journal/include/gyldan/journal/checkpoint.h",
+   "group": "gyldan-journal",
+   "bytes": 9156,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 9265,
+    "py": 9673,
+    "nodejs": 9877,
+    "powershell": 9673,
+    "bare": 9265
+   }
+  },
+  {
+   "path": "gyldan-journal/include/gyldan/journal/format.h",
+   "group": "gyldan-journal",
+   "bytes": 12757,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 12862,
+    "py": 13524,
+    "nodejs": 13855,
+    "powershell": 13524,
+    "bare": 12862
+   }
+  },
+  {
+   "path": "gyldan-journal/include/gyldan/journal/journal.h",
+   "group": "gyldan-journal",
+   "bytes": 48,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 154,
+    "py": 160,
+    "nodejs": 163,
+    "powershell": 160,
+    "bare": 154
+   }
+  },
+  {
+   "path": "gyldan-journal/include/gyldan/journal/reader.h",
+   "group": "gyldan-journal",
+   "bytes": 26852,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 26957,
+    "py": 28121,
+    "nodejs": 28703,
+    "powershell": 28121,
+    "bare": 26957
+   }
+  },
+  {
+   "path": "gyldan-journal/include/gyldan/journal/types.h",
+   "group": "gyldan-journal",
+   "bytes": 11883,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 11987,
+    "py": 12751,
+    "nodejs": 13133,
+    "powershell": 12751,
+    "bare": 11987
+   }
+  },
+  {
+   "path": "gyldan-journal/include/gyldan/journal/writer.h",
+   "group": "gyldan-journal",
+   "bytes": 28219,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 28324,
+    "py": 29746,
+    "nodejs": 30457,
+    "powershell": 29746,
+    "bare": 28324
+   }
+  },
+  {
+   "path": "gyldan-json/CMakeLists.txt",
+   "group": "gyldan-json",
+   "bytes": 4075,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4160,
+    "py": 4358,
+    "nodejs": 4457,
+    "powershell": 4358,
+    "bare": 4160
+   }
+  },
+  {
+   "path": "gyldan-json/CMakePresets.json",
+   "group": "gyldan-json",
+   "bytes": 2890,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2978,
+    "py": 3154,
+    "nodejs": 3242,
+    "powershell": 3154,
+    "bare": 2978
+   }
+  },
+  {
+   "path": "gyldan-json/cmake/gyldan-json-config.cmake.in",
+   "group": "gyldan-json",
+   "bytes": 228,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 332,
+    "py": 352,
+    "nodejs": 362,
+    "powershell": 352,
+    "bare": 332
+   }
+  },
+  {
+   "path": "gyldan-json/include/gyldan/json/detail/grammar.h",
+   "group": "gyldan-json",
+   "bytes": 3462,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3569,
+    "py": 3765,
+    "nodejs": 3863,
+    "powershell": 3765,
+    "bare": 3569
+   }
+  },
+  {
+   "path": "gyldan-json/include/gyldan/json/detail/parser.h",
+   "group": "gyldan-json",
+   "bytes": 20439,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 20545,
+    "py": 21689,
+    "nodejs": 22261,
+    "powershell": 21689,
+    "bare": 20545
+   }
+  },
+  {
+   "path": "gyldan-json/include/gyldan/json/detail/storage.h",
+   "group": "gyldan-json",
+   "bytes": 2835,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2942,
+    "py": 3132,
+    "nodejs": 3227,
+    "powershell": 3132,
+    "bare": 2942
+   }
+  },
+  {
+   "path": "gyldan-json/include/gyldan/json/detail/utf8.h",
+   "group": "gyldan-json",
+   "bytes": 8833,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8937,
+    "py": 9373,
+    "nodejs": 9591,
+    "powershell": 9373,
+    "bare": 8937
+   }
+  },
+  {
+   "path": "gyldan-json/include/gyldan/json/document.h",
+   "group": "gyldan-json",
+   "bytes": 11064,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 11165,
+    "py": 11871,
+    "nodejs": 12224,
+    "powershell": 11871,
+    "bare": 11165
+   }
+  },
+  {
+   "path": "gyldan-json/include/gyldan/json/errors.h",
+   "group": "gyldan-json",
+   "bytes": 8372,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8471,
+    "py": 8945,
+    "nodejs": 9182,
+    "powershell": 8945,
+    "bare": 8471
+   }
+  },
+  {
+   "path": "gyldan-json/include/gyldan/json/json.h",
+   "group": "gyldan-json",
+   "bytes": 686,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 783,
+    "py": 819,
+    "nodejs": 837,
+    "powershell": 819,
+    "bare": 783
+   }
+  },
+  {
+   "path": "gyldan-json/include/gyldan/json/kind.h",
+   "group": "gyldan-json",
+   "bytes": 844,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 941,
+    "py": 1033,
+    "nodejs": 1079,
+    "powershell": 1033,
+    "bare": 941
+   }
+  },
+  {
+   "path": "gyldan-json/include/gyldan/json/numbers.h",
+   "group": "gyldan-json",
+   "bytes": 4512,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4612,
+    "py": 4904,
+    "nodejs": 5050,
+    "powershell": 4904,
+    "bare": 4612
+   }
+  },
+  {
+   "path": "gyldan-json/include/gyldan/json/options.h",
+   "group": "gyldan-json",
+   "bytes": 287,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 387,
+    "py": 415,
+    "nodejs": 429,
+    "powershell": 415,
+    "bare": 387
+   }
+  },
+  {
+   "path": "gyldan-key-encoding/CMakeLists.txt",
+   "group": "gyldan-key-encoding",
+   "bytes": 1881,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1974,
+    "py": 2052,
+    "nodejs": 2091,
+    "powershell": 2052,
+    "bare": 1974
+   }
+  },
+  {
+   "path": "gyldan-key-encoding/CMakePresets.json",
+   "group": "gyldan-key-encoding",
+   "bytes": 1657,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1753,
+    "py": 1817,
+    "nodejs": 1849,
+    "powershell": 1817,
+    "bare": 1753
+   }
+  },
+  {
+   "path": "gyldan-key-encoding/cmake/gyldan-key-encoding-config.cmake.in",
+   "group": "gyldan-key-encoding",
+   "bytes": 133,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 253,
+    "py": 261,
+    "nodejs": 265,
+    "powershell": 261,
+    "bare": 253
+   }
+  },
+  {
+   "path": "gyldan-key-encoding/include/gyldan/key_encoding/bounds.h",
+   "group": "gyldan-key-encoding",
+   "bytes": 2794,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2909,
+    "py": 3071,
+    "nodejs": 3152,
+    "powershell": 3071,
+    "bare": 2909
+   }
+  },
+  {
+   "path": "gyldan-key-encoding/include/gyldan/key_encoding/compare.h",
+   "group": "gyldan-key-encoding",
+   "bytes": 2073,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2189,
+    "py": 2289,
+    "nodejs": 2339,
+    "powershell": 2289,
+    "bare": 2189
+   }
+  },
+  {
+   "path": "gyldan-key-encoding/include/gyldan/key_encoding/detail/format.h",
+   "group": "gyldan-key-encoding",
+   "bytes": 9509,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 9631,
+    "py": 10185,
+    "nodejs": 10462,
+    "powershell": 10185,
+    "bare": 9631
+   }
+  },
+  {
+   "path": "gyldan-key-encoding/include/gyldan/key_encoding/errors.h",
+   "group": "gyldan-key-encoding",
+   "bytes": 1363,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1478,
+    "py": 1586,
+    "nodejs": 1640,
+    "powershell": 1586,
+    "bare": 1478
+   }
+  },
+  {
+   "path": "gyldan-key-encoding/include/gyldan/key_encoding/key_encoding.h",
+   "group": "gyldan-key-encoding",
+   "bytes": 254,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 375,
+    "py": 393,
+    "nodejs": 402,
+    "powershell": 393,
+    "bare": 375
+   }
+  },
+  {
+   "path": "gyldan-key-encoding/include/gyldan/key_encoding/reader.h",
+   "group": "gyldan-key-encoding",
+   "bytes": 3902,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4017,
+    "py": 4249,
+    "nodejs": 4365,
+    "powershell": 4249,
+    "bare": 4017
+   }
+  },
+  {
+   "path": "gyldan-key-encoding/include/gyldan/key_encoding/types.h",
+   "group": "gyldan-key-encoding",
+   "bytes": 3612,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3726,
+    "py": 3936,
+    "nodejs": 4041,
+    "powershell": 3936,
+    "bare": 3726
+   }
+  },
+  {
+   "path": "gyldan-key-encoding/include/gyldan/key_encoding/writer.h",
+   "group": "gyldan-key-encoding",
+   "bytes": 3766,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3881,
+    "py": 4103,
+    "nodejs": 4214,
+    "powershell": 4103,
+    "bare": 3881
+   }
+  },
+  {
+   "path": "gyldan-log/CMakeLists.txt",
+   "group": "gyldan-log",
+   "bytes": 2361,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2445,
+    "py": 2563,
+    "nodejs": 2622,
+    "powershell": 2563,
+    "bare": 2445
+   }
+  },
+  {
+   "path": "gyldan-log/CMakePresets.json",
+   "group": "gyldan-log",
+   "bytes": 2973,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3060,
+    "py": 3236,
+    "nodejs": 3324,
+    "powershell": 3236,
+    "bare": 3060
+   }
+  },
+  {
+   "path": "gyldan-log/cmake/gyldan-log-config.cmake.in",
+   "group": "gyldan-log",
+   "bytes": 185,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 287,
+    "py": 305,
+    "nodejs": 314,
+    "powershell": 305,
+    "bare": 287
+   }
+  },
+  {
+   "path": "gyldan-log/include/gyldan/log/capture.h",
+   "group": "gyldan-log",
+   "bytes": 5980,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6078,
+    "py": 6480,
+    "nodejs": 6681,
+    "powershell": 6480,
+    "bare": 6078
+   }
+  },
+  {
+   "path": "gyldan-log/include/gyldan/log/channel.h",
+   "group": "gyldan-log",
+   "bytes": 6061,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6159,
+    "py": 6511,
+    "nodejs": 6687,
+    "powershell": 6511,
+    "bare": 6159
+   }
+  },
+  {
+   "path": "gyldan-log/include/gyldan/log/context.h",
+   "group": "gyldan-log",
+   "bytes": 4589,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4687,
+    "py": 4929,
+    "nodejs": 5050,
+    "powershell": 4929,
+    "bare": 4687
+   }
+  },
+  {
+   "path": "gyldan-log/include/gyldan/log/detail/call_target.h",
+   "group": "gyldan-log",
+   "bytes": 591,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 700,
+    "py": 742,
+    "nodejs": 763,
+    "powershell": 742,
+    "bare": 700
+   }
+  },
+  {
+   "path": "gyldan-log/include/gyldan/log/detail/record.h",
+   "group": "gyldan-log",
+   "bytes": 5788,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5892,
+    "py": 6212,
+    "nodejs": 6372,
+    "powershell": 6212,
+    "bare": 5892
+   }
+  },
+  {
+   "path": "gyldan-log/include/gyldan/log/macros.h",
+   "group": "gyldan-log",
+   "bytes": 3967,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4064,
+    "py": 4166,
+    "nodejs": 4217,
+    "powershell": 4166,
+    "bare": 4064
+   }
+  },
+  {
+   "path": "gyldan-log/include/gyldan/log/record_builder.h",
+   "group": "gyldan-log",
+   "bytes": 3784,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3889,
+    "py": 4121,
+    "nodejs": 4237,
+    "powershell": 4121,
+    "bare": 3889
+   }
+  },
+  {
+   "path": "gyldan-log/include/gyldan/log/reporters.h",
+   "group": "gyldan-log",
+   "bytes": 6986,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7086,
+    "py": 7526,
+    "nodejs": 7746,
+    "powershell": 7526,
+    "bare": 7086
+   }
+  },
+  {
+   "path": "gyldan-log/include/gyldan/log/runtime.h",
+   "group": "gyldan-log",
+   "bytes": 10377,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 10475,
+    "py": 11097,
+    "nodejs": 11408,
+    "powershell": 11097,
+    "bare": 10475
+   }
+  },
+  {
+   "path": "gyldan-log/include/gyldan/log/types.h",
+   "group": "gyldan-log",
+   "bytes": 3406,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3502,
+    "py": 3792,
+    "nodejs": 3937,
+    "powershell": 3792,
+    "bare": 3502
+   }
+  },
+  {
+   "path": "gyldan-log/include/gyldan_log.h",
+   "group": "gyldan-log",
+   "bytes": 237,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 327,
+    "py": 347,
+    "nodejs": 357,
+    "powershell": 347,
+    "bare": 327
+   }
+  },
+  {
+   "path": "gyldan-mapped/CMakeLists.txt",
+   "group": "gyldan-mapped",
+   "bytes": 2782,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2869,
+    "py": 2973,
+    "nodejs": 3025,
+    "powershell": 2973,
+    "bare": 2869
+   }
+  },
+  {
+   "path": "gyldan-mapped/CMakePresets.json",
+   "group": "gyldan-mapped",
+   "bytes": 2570,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2660,
+    "py": 2902,
+    "nodejs": 3023,
+    "powershell": 2902,
+    "bare": 2660
+   }
+  },
+  {
+   "path": "gyldan-mapped/cmake/gyldan-mapped-config.cmake.in",
+   "group": "gyldan-mapped",
+   "bytes": 307,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 415,
+    "py": 435,
+    "nodejs": 445,
+    "powershell": 435,
+    "bare": 415
+   }
+  },
+  {
+   "path": "gyldan-mapped/include/gyldan/mapped/address_table.h",
+   "group": "gyldan-mapped",
+   "bytes": 4280,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4390,
+    "py": 4602,
+    "nodejs": 4708,
+    "powershell": 4602,
+    "bare": 4390
+   }
+  },
+  {
+   "path": "gyldan-mapped/include/gyldan/mapped/checkpoint_origin.h",
+   "group": "gyldan-mapped",
+   "bytes": 4648,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4762,
+    "py": 4970,
+    "nodejs": 5074,
+    "powershell": 4970,
+    "bare": 4762
+   }
+  },
+  {
+   "path": "gyldan-mapped/include/gyldan/mapped/frozen_replay.h",
+   "group": "gyldan-mapped",
+   "bytes": 33719,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 33829,
+    "py": 35131,
+    "nodejs": 35782,
+    "powershell": 35131,
+    "bare": 33829
+   }
+  },
+  {
+   "path": "gyldan-mapped/include/gyldan/mapped/mapped.h",
+   "group": "gyldan-mapped",
+   "bytes": 140,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 243,
+    "py": 253,
+    "nodejs": 258,
+    "powershell": 253,
+    "bare": 243
+   }
+  },
+  {
+   "path": "gyldan-mapped/include/gyldan/mapped/physical_recovery.h",
+   "group": "gyldan-mapped",
+   "bytes": 18435,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 18549,
+    "py": 19299,
+    "nodejs": 19674,
+    "powershell": 19299,
+    "bare": 18549
+   }
+  },
+  {
+   "path": "gyldan-mapped/include/gyldan/mapped/physical_recovery_codec.h",
+   "group": "gyldan-mapped",
+   "bytes": 3924,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4044,
+    "py": 4216,
+    "nodejs": 4302,
+    "powershell": 4216,
+    "bare": 4044
+   }
+  },
+  {
+   "path": "gyldan-mapped/include/gyldan/mapped/root_codec.h",
+   "group": "gyldan-mapped",
+   "bytes": 12421,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 12528,
+    "py": 13096,
+    "nodejs": 13380,
+    "powershell": 13096,
+    "bare": 12528
+   }
+  },
+  {
+   "path": "gyldan-mapped/include/gyldan/mapped/segment_certificate.h",
+   "group": "gyldan-mapped",
+   "bytes": 7710,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7826,
+    "py": 8122,
+    "nodejs": 8270,
+    "powershell": 8122,
+    "bare": 7826
+   }
+  },
+  {
+   "path": "gyldan-mapped/include/gyldan/mapped/segment_files.h",
+   "group": "gyldan-mapped",
+   "bytes": 94239,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 94349,
+    "py": 98523,
+    "nodejs": 100610,
+    "powershell": 98523,
+    "bare": 94349
+   }
+  },
+  {
+   "path": "gyldan-mapped/include/gyldan/mapped/segment_header.h",
+   "group": "gyldan-mapped",
+   "bytes": 16916,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 17027,
+    "py": 17701,
+    "nodejs": 18038,
+    "powershell": 17701,
+    "bare": 17027
+   }
+  },
+  {
+   "path": "gyldan-mapped/include/gyldan/mapped/segment_protocol.h",
+   "group": "gyldan-mapped",
+   "bytes": 1169,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1282,
+    "py": 1338,
+    "nodejs": 1366,
+    "powershell": 1338,
+    "bare": 1282
+   }
+  },
+  {
+   "path": "gyldan-mapped/include/gyldan/mapped/types.h",
+   "group": "gyldan-mapped",
+   "bytes": 10914,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 11016,
+    "py": 11678,
+    "nodejs": 12009,
+    "powershell": 11678,
+    "bare": 11016
+   }
+  },
+  {
+   "path": "gyldan-object-table/CMakeLists.txt",
+   "group": "gyldan-object-table",
+   "bytes": 4383,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4476,
+    "py": 4636,
+    "nodejs": 4716,
+    "powershell": 4636,
+    "bare": 4476
+   }
+  },
+  {
+   "path": "gyldan-object-table/CMakePresets.json",
+   "group": "gyldan-object-table",
+   "bytes": 2624,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2720,
+    "py": 2964,
+    "nodejs": 3086,
+    "powershell": 2964,
+    "bare": 2720
+   }
+  },
+  {
+   "path": "gyldan-object-table/cmake/gyldan-object-table-config.cmake.in",
+   "group": "gyldan-object-table",
+   "bytes": 161,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 281,
+    "py": 291,
+    "nodejs": 296,
+    "powershell": 291,
+    "bare": 281
+   }
+  },
+  {
+   "path": "gyldan-object-table/include/gyldan/object_table/detail/address_index.h",
+   "group": "gyldan-object-table",
+   "bytes": 9853,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 9982,
+    "py": 10464,
+    "nodejs": 10705,
+    "powershell": 10464,
+    "bare": 9982
+   }
+  },
+  {
+   "path": "gyldan-object-table/include/gyldan/object_table/detail/layout.h",
+   "group": "gyldan-object-table",
+   "bytes": 3434,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3556,
+    "py": 3726,
+    "nodejs": 3811,
+    "powershell": 3726,
+    "bare": 3556
+   }
+  },
+  {
+   "path": "gyldan-object-table/include/gyldan/object_table/identity.h",
+   "group": "gyldan-object-table",
+   "bytes": 1125,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1242,
+    "py": 1324,
+    "nodejs": 1365,
+    "powershell": 1324,
+    "bare": 1242
+   }
+  },
+  {
+   "path": "gyldan-object-table/include/gyldan/object_table/reference.h",
+   "group": "gyldan-object-table",
+   "bytes": 9659,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 9777,
+    "py": 10373,
+    "nodejs": 10671,
+    "powershell": 10373,
+    "bare": 9777
+   }
+  },
+  {
+   "path": "gyldan-object-table/include/gyldan/object_table/table_store.h",
+   "group": "gyldan-object-table",
+   "bytes": 36331,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 36451,
+    "py": 38221,
+    "nodejs": 39106,
+    "powershell": 38221,
+    "bare": 36451
+   }
+  },
+  {
+   "path": "gyldan-python/CMakeLists.txt",
+   "group": "gyldan-python",
+   "bytes": 648,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 735,
+    "py": 759,
+    "nodejs": 771,
+    "powershell": 759,
+    "bare": 735
+   }
+  },
+  {
+   "path": "gyldan-python/CMakePresets.json",
+   "group": "gyldan-python",
+   "bytes": 279,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 369,
+    "py": 385,
+    "nodejs": 393,
+    "powershell": 385,
+    "bare": 369
+   }
+  },
+  {
+   "path": "gyldan-python/pyproject.toml",
+   "group": "gyldan-python",
+   "bytes": 754,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 841,
+    "py": 895,
+    "nodejs": 922,
+    "powershell": 895,
+    "bare": 841
+   }
+  },
+  {
+   "path": "gyldan-python/src/gyldan/__init__.py",
+   "group": "gyldan-python",
+   "bytes": 658,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 753,
+    "py": 807,
+    "nodejs": 834,
+    "powershell": 807,
+    "bare": 753
+   }
+  },
+  {
+   "path": "gyldan-python/src/gyldan/_concept_definitions.py",
+   "group": "gyldan-python",
+   "bytes": 8790,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8897,
+    "py": 9231,
+    "nodejs": 9398,
+    "powershell": 9231,
+    "bare": 8897
+   }
+  },
+  {
+   "path": "gyldan-python/src/gyldan/_generated.py",
+   "group": "gyldan-python",
+   "bytes": 11786,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 11883,
+    "py": 12195,
+    "nodejs": 12351,
+    "powershell": 12195,
+    "bare": 11883
+   }
+  },
+  {
+   "path": "gyldan-python/src/gyldan/collections.py",
+   "group": "gyldan-python",
+   "bytes": 4016,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4114,
+    "py": 4372,
+    "nodejs": 4501,
+    "powershell": 4372,
+    "bare": 4114
+   }
+  },
+  {
+   "path": "gyldan-python/src/gyldan/concepts.py",
+   "group": "gyldan-python",
+   "bytes": 11896,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 11991,
+    "py": 12623,
+    "nodejs": 12939,
+    "powershell": 12623,
+    "bare": 11991
+   }
+  },
+  {
+   "path": "gyldan-python/src/gyldan/folders.py",
+   "group": "gyldan-python",
+   "bytes": 5702,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5796,
+    "py": 6164,
+    "nodejs": 6348,
+    "powershell": 6164,
+    "bare": 5796
+   }
+  },
+  {
+   "path": "gyldan-python/src/gyldan/generation.py",
+   "group": "gyldan-python",
+   "bytes": 5229,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5326,
+    "py": 5654,
+    "nodejs": 5818,
+    "powershell": 5654,
+    "bare": 5326
+   }
+  },
+  {
+   "path": "gyldan-python/src/gyldan/keys.py",
+   "group": "gyldan-python",
+   "bytes": 1784,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1875,
+    "py": 1997,
+    "nodejs": 2058,
+    "powershell": 1997,
+    "bare": 1875
+   }
+  },
+  {
+   "path": "gyldan-python/src/gyldan/logging.py",
+   "group": "gyldan-python",
+   "bytes": 906,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1000,
+    "py": 1064,
+    "nodejs": 1096,
+    "powershell": 1064,
+    "bare": 1000
+   }
+  },
+  {
+   "path": "gyldan-python/src/gyldan/migrations.py",
+   "group": "gyldan-python",
+   "bytes": 43082,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 43179,
+    "py": 45569,
+    "nodejs": 46764,
+    "powershell": 45569,
+    "bare": 43179
+   }
+  },
+  {
+   "path": "gyldan-python/src/gyldan/objects.py",
+   "group": "gyldan-python",
+   "bytes": 40012,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 40106,
+    "py": 42198,
+    "nodejs": 43244,
+    "powershell": 42198,
+    "bare": 40106
+   }
+  },
+  {
+   "path": "gyldan-python/src/gyldan/query.py",
+   "group": "gyldan-python",
+   "bytes": 16417,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 16509,
+    "py": 17409,
+    "nodejs": 17859,
+    "powershell": 17409,
+    "bare": 16509
+   }
+  },
+  {
+   "path": "gyldan-query/CMakeLists.txt",
+   "group": "gyldan-query",
+   "bytes": 2923,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3009,
+    "py": 3155,
+    "nodejs": 3228,
+    "powershell": 3155,
+    "bare": 3009
+   }
+  },
+  {
+   "path": "gyldan-query/CMakePresets.json",
+   "group": "gyldan-query",
+   "bytes": 2888,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2977,
+    "py": 3153,
+    "nodejs": 3241,
+    "powershell": 3153,
+    "bare": 2977
+   }
+  },
+  {
+   "path": "gyldan-query/cmake/gyldan-query-config.cmake.in",
+   "group": "gyldan-query",
+   "bytes": 244,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 350,
+    "py": 370,
+    "nodejs": 380,
+    "powershell": 370,
+    "bare": 350
+   }
+  },
+  {
+   "path": "gyldan-query/include/gyldan/query/condition.h",
+   "group": "gyldan-query",
+   "bytes": 6520,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6624,
+    "py": 7086,
+    "nodejs": 7317,
+    "powershell": 7086,
+    "bare": 6624
+   }
+  },
+  {
+   "path": "gyldan-query/include/gyldan/query/error.h",
+   "group": "gyldan-query",
+   "bytes": 2090,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2190,
+    "py": 2316,
+    "nodejs": 2379,
+    "powershell": 2316,
+    "bare": 2190
+   }
+  },
+  {
+   "path": "gyldan-query/include/gyldan/query/evaluate.h",
+   "group": "gyldan-query",
+   "bytes": 4278,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4381,
+    "py": 4651,
+    "nodejs": 4786,
+    "powershell": 4651,
+    "bare": 4381
+   }
+  },
+  {
+   "path": "gyldan-query/include/gyldan/query/executor.h",
+   "group": "gyldan-query",
+   "bytes": 6298,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6401,
+    "py": 6739,
+    "nodejs": 6908,
+    "powershell": 6739,
+    "bare": 6401
+   }
+  },
+  {
+   "path": "gyldan-query/include/gyldan/query/index.h",
+   "group": "gyldan-query",
+   "bytes": 2475,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2575,
+    "py": 2721,
+    "nodejs": 2794,
+    "powershell": 2721,
+    "bare": 2575
+   }
+  },
+  {
+   "path": "gyldan-query/include/gyldan/query/index_spec.h",
+   "group": "gyldan-query",
+   "bytes": 4843,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4948,
+    "py": 5250,
+    "nodejs": 5401,
+    "powershell": 5250,
+    "bare": 4948
+   }
+  },
+  {
+   "path": "gyldan-query/include/gyldan/query/key_space.h",
+   "group": "gyldan-query",
+   "bytes": 17165,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 17269,
+    "py": 18195,
+    "nodejs": 18658,
+    "powershell": 18195,
+    "bare": 17269
+   }
+  },
+  {
+   "path": "gyldan-query/include/gyldan/query/plan.h",
+   "group": "gyldan-query",
+   "bytes": 8771,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8870,
+    "py": 9342,
+    "nodejs": 9578,
+    "powershell": 9342,
+    "bare": 8870
+   }
+  },
+  {
+   "path": "gyldan-query/include/gyldan/query/query.h",
+   "group": "gyldan-query",
+   "bytes": 471,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 571,
+    "py": 601,
+    "nodejs": 616,
+    "powershell": 601,
+    "bare": 571
+   }
+  },
+  {
+   "path": "gyldan-query/include/gyldan/query/query_planner.h",
+   "group": "gyldan-query",
+   "bytes": 3384,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3492,
+    "py": 3694,
+    "nodejs": 3795,
+    "powershell": 3694,
+    "bare": 3492
+   }
+  },
+  {
+   "path": "gyldan-query/include/gyldan/query/traversal.h",
+   "group": "gyldan-query",
+   "bytes": 6584,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6688,
+    "py": 7060,
+    "nodejs": 7246,
+    "powershell": 7060,
+    "bare": 6688
+   }
+  },
+  {
+   "path": "gyldan-query/include/gyldan/query/value.h",
+   "group": "gyldan-query",
+   "bytes": 5581,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5681,
+    "py": 6013,
+    "nodejs": 6179,
+    "powershell": 6013,
+    "bare": 5681
+   }
+  },
+  {
+   "path": "gyldan-radix-map/CMakeLists.txt",
+   "group": "gyldan-radix-map",
+   "bytes": 4354,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4444,
+    "py": 4608,
+    "nodejs": 4690,
+    "powershell": 4608,
+    "bare": 4444
+   }
+  },
+  {
+   "path": "gyldan-radix-map/CMakePresets.json",
+   "group": "gyldan-radix-map",
+   "bytes": 2096,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2189,
+    "py": 2387,
+    "nodejs": 2486,
+    "powershell": 2387,
+    "bare": 2189
+   }
+  },
+  {
+   "path": "gyldan-radix-map/cmake/gyldan-radix-map-config.cmake.in",
+   "group": "gyldan-radix-map",
+   "bytes": 234,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 348,
+    "py": 362,
+    "nodejs": 369,
+    "powershell": 362,
+    "bare": 348
+   }
+  },
+  {
+   "path": "gyldan-radix-map/include/gyldan/radix_map/detail/nodes.h",
+   "group": "gyldan-radix-map",
+   "bytes": 5505,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5620,
+    "py": 5898,
+    "nodejs": 6037,
+    "powershell": 5898,
+    "bare": 5620
+   }
+  },
+  {
+   "path": "gyldan-radix-map/include/gyldan/radix_map/look_aside_map.h",
+   "group": "gyldan-radix-map",
+   "bytes": 16410,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 16527,
+    "py": 17365,
+    "nodejs": 17784,
+    "powershell": 17365,
+    "bare": 16527
+   }
+  },
+  {
+   "path": "gyldan-radix-map/include/gyldan/radix_map/radix_map.h",
+   "group": "gyldan-radix-map",
+   "bytes": 33889,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 34001,
+    "py": 35651,
+    "nodejs": 36476,
+    "powershell": 35651,
+    "bare": 34001
+   }
+  },
+  {
+   "path": "gyldan-radix-map/include/gyldan/radix_map/runtime_radix_map.h",
+   "group": "gyldan-radix-map",
+   "bytes": 30396,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 30516,
+    "py": 31962,
+    "nodejs": 32685,
+    "powershell": 31962,
+    "bare": 30516
+   }
+  },
+  {
+   "path": "gyldan-radix-map/include/gyldan/radix_map/types.h",
+   "group": "gyldan-radix-map",
+   "bytes": 3909,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4017,
+    "py": 4297,
+    "nodejs": 4437,
+    "powershell": 4297,
+    "bare": 4017
+   }
+  },
+  {
+   "path": "gyldan-shared/CMakeLists.txt",
+   "group": "gyldan-shared",
+   "bytes": 3329,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3416,
+    "py": 3546,
+    "nodejs": 3611,
+    "powershell": 3546,
+    "bare": 3416
+   }
+  },
+  {
+   "path": "gyldan-shared/CMakePresets.json",
+   "group": "gyldan-shared",
+   "bytes": 3606,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3696,
+    "py": 4030,
+    "nodejs": 4197,
+    "powershell": 4030,
+    "bare": 3696
+   }
+  },
+  {
+   "path": "gyldan-shared/cmake/gyldan-shared-config.cmake.in",
+   "group": "gyldan-shared",
+   "bytes": 450,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 558,
+    "py": 584,
+    "nodejs": 597,
+    "powershell": 584,
+    "bare": 558
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/authority.h",
+   "group": "gyldan-shared",
+   "bytes": 10614,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 10720,
+    "py": 11358,
+    "nodejs": 11677,
+    "powershell": 11358,
+    "bare": 10720
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/database.h",
+   "group": "gyldan-shared",
+   "bytes": 16398,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 16503,
+    "py": 17159,
+    "nodejs": 17487,
+    "powershell": 17159,
+    "bare": 16503
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/discovery.h",
+   "group": "gyldan-shared",
+   "bytes": 17721,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 17827,
+    "py": 18665,
+    "nodejs": 19084,
+    "powershell": 18665,
+    "bare": 17827
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/engine_recovery.h",
+   "group": "gyldan-shared",
+   "bytes": 11650,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 11762,
+    "py": 12362,
+    "nodejs": 12662,
+    "powershell": 12362,
+    "bare": 11762
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/journal_adapter.h",
+   "group": "gyldan-shared",
+   "bytes": 20448,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 20560,
+    "py": 21552,
+    "nodejs": 22048,
+    "powershell": 21552,
+    "bare": 20560
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/journal_router.h",
+   "group": "gyldan-shared",
+   "bytes": 12588,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 12699,
+    "py": 13303,
+    "nodejs": 13605,
+    "powershell": 13303,
+    "bare": 12699
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/location.h",
+   "group": "gyldan-shared",
+   "bytes": 3142,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3247,
+    "py": 3431,
+    "nodejs": 3523,
+    "powershell": 3431,
+    "bare": 3247
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/logging.h",
+   "group": "gyldan-shared",
+   "bytes": 6797,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6901,
+    "py": 7283,
+    "nodejs": 7474,
+    "powershell": 7283,
+    "bare": 6901
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/native_factory.h",
+   "group": "gyldan-shared",
+   "bytes": 32825,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 32936,
+    "py": 34462,
+    "nodejs": 35225,
+    "powershell": 34462,
+    "bare": 32936
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/native_open.h",
+   "group": "gyldan-shared",
+   "bytes": 99257,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 99365,
+    "py": 103219,
+    "nodejs": 105146,
+    "powershell": 103219,
+    "bare": 99365
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/native_replay.h",
+   "group": "gyldan-shared",
+   "bytes": 7048,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7158,
+    "py": 7484,
+    "nodejs": 7647,
+    "powershell": 7484,
+    "bare": 7158
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/native_replay_plan.h",
+   "group": "gyldan-shared",
+   "bytes": 29041,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 29156,
+    "py": 30520,
+    "nodejs": 31202,
+    "powershell": 30520,
+    "bare": 29156
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/native_store.h",
+   "group": "gyldan-shared",
+   "bytes": 28400,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 28509,
+    "py": 29903,
+    "nodejs": 30600,
+    "powershell": 29903,
+    "bare": 28509
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/outcome.h",
+   "group": "gyldan-shared",
+   "bytes": 8452,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8556,
+    "py": 8956,
+    "nodejs": 9156,
+    "powershell": 8956,
+    "bare": 8556
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/publication_work.h",
+   "group": "gyldan-shared",
+   "bytes": 506,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 619,
+    "py": 647,
+    "nodejs": 661,
+    "powershell": 647,
+    "bare": 619
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/recovery.h",
+   "group": "gyldan-shared",
+   "bytes": 9391,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 9496,
+    "py": 9950,
+    "nodejs": 10177,
+    "powershell": 9950,
+    "bare": 9496
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/replacement.h",
+   "group": "gyldan-shared",
+   "bytes": 4085,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4193,
+    "py": 4383,
+    "nodejs": 4478,
+    "powershell": 4383,
+    "bare": 4193
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/replay_source.h",
+   "group": "gyldan-shared",
+   "bytes": 2188,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2298,
+    "py": 2426,
+    "nodejs": 2490,
+    "powershell": 2426,
+    "bare": 2298
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/seal_executor.h",
+   "group": "gyldan-shared",
+   "bytes": 10429,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 10539,
+    "py": 11073,
+    "nodejs": 11340,
+    "powershell": 11073,
+    "bare": 10539
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/sealing_failure.h",
+   "group": "gyldan-shared",
+   "bytes": 358,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 470,
+    "py": 500,
+    "nodejs": 515,
+    "powershell": 500,
+    "bare": 470
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/session.h",
+   "group": "gyldan-shared",
+   "bytes": 3981,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4085,
+    "py": 4333,
+    "nodejs": 4457,
+    "powershell": 4333,
+    "bare": 4085
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/shared.h",
+   "group": "gyldan-shared",
+   "bytes": 49,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 152,
+    "py": 158,
+    "nodejs": 161,
+    "powershell": 158,
+    "bare": 152
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/sources.h",
+   "group": "gyldan-shared",
+   "bytes": 1239,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1343,
+    "py": 1425,
+    "nodejs": 1466,
+    "powershell": 1425,
+    "bare": 1343
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/storage.h",
+   "group": "gyldan-shared",
+   "bytes": 7815,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 7919,
+    "py": 8369,
+    "nodejs": 8594,
+    "powershell": 8369,
+    "bare": 7919
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/traits.h",
+   "group": "gyldan-shared",
+   "bytes": 2385,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2488,
+    "py": 2596,
+    "nodejs": 2650,
+    "powershell": 2596,
+    "bare": 2488
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/types.h",
+   "group": "gyldan-shared",
+   "bytes": 6064,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6166,
+    "py": 6598,
+    "nodejs": 6814,
+    "powershell": 6598,
+    "bare": 6166
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/unit_catalog.h",
+   "group": "gyldan-shared",
+   "bytes": 8196,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8305,
+    "py": 8651,
+    "nodejs": 8824,
+    "powershell": 8651,
+    "bare": 8305
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/unit_files.h",
+   "group": "gyldan-shared",
+   "bytes": 4296,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4403,
+    "py": 4597,
+    "nodejs": 4694,
+    "powershell": 4597,
+    "bare": 4403
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/working_set.h",
+   "group": "gyldan-shared",
+   "bytes": 13465,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 13573,
+    "py": 14195,
+    "nodejs": 14506,
+    "powershell": 14195,
+    "bare": 13573
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/working_set_binding.h",
+   "group": "gyldan-shared",
+   "bytes": 2773,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2889,
+    "py": 3001,
+    "nodejs": 3057,
+    "powershell": 3001,
+    "bare": 2889
+   }
+  },
+  {
+   "path": "gyldan-shared/include/gyldan/shared/working_set_mapped.h",
+   "group": "gyldan-shared",
+   "bytes": 12455,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 12570,
+    "py": 13052,
+    "nodejs": 13293,
+    "powershell": 13052,
+    "bare": 12570
+   }
+  },
+  {
+   "path": "gyldan-shared-py/CMakeLists.txt",
+   "group": "gyldan-shared-py",
+   "bytes": 2873,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2963,
+    "py": 3075,
+    "nodejs": 3131,
+    "powershell": 3075,
+    "bare": 2963
+   }
+  },
+  {
+   "path": "gyldan-shared-py/CMakePresets.json",
+   "group": "gyldan-shared-py",
+   "bytes": 770,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 863,
+    "py": 895,
+    "nodejs": 911,
+    "powershell": 895,
+    "bare": 863
+   }
+  },
+  {
+   "path": "gyldan-shared-py/native/core_provider.h",
+   "group": "gyldan-shared-py",
+   "bytes": 66443,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 66541,
+    "py": 69501,
+    "nodejs": 70981,
+    "powershell": 69501,
+    "bare": 66541
+   }
+  },
+  {
+   "path": "gyldan-shared-py/native/directory_watch.h",
+   "group": "gyldan-shared-py",
+   "bytes": 6702,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6802,
+    "py": 7246,
+    "nodejs": 7468,
+    "powershell": 7246,
+    "bare": 6802
+   }
+  },
+  {
+   "path": "gyldan-shared-py/native/graph_bridge.h",
+   "group": "gyldan-shared-py",
+   "bytes": 11051,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 11148,
+    "py": 11682,
+    "nodejs": 11949,
+    "powershell": 11682,
+    "bare": 11148
+   }
+  },
+  {
+   "path": "gyldan-shared-py/native/integer_boundary.h",
+   "group": "gyldan-shared-py",
+   "bytes": 2674,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2775,
+    "py": 2903,
+    "nodejs": 2967,
+    "powershell": 2903,
+    "bare": 2775
+   }
+  },
+  {
+   "path": "gyldan-shared-py/native/migration_bridge.h",
+   "group": "gyldan-shared-py",
+   "bytes": 33897,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 33998,
+    "py": 35634,
+    "nodejs": 36452,
+    "powershell": 35634,
+    "bare": 33998
+   }
+  },
+  {
+   "path": "gyldan-shared-py/native/model_bridge.h",
+   "group": "gyldan-shared-py",
+   "bytes": 17617,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 17714,
+    "py": 18702,
+    "nodejs": 19196,
+    "powershell": 18702,
+    "bare": 17714
+   }
+  },
+  {
+   "path": "gyldan-shared-py/native/module.cpp",
+   "group": "gyldan-shared-py",
+   "bytes": 46348,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 46441,
+    "py": 49089,
+    "nodejs": 50413,
+    "powershell": 49089,
+    "bare": 46441
+   }
+  },
+  {
+   "path": "gyldan-shared-py/native/python_api.h",
+   "group": "gyldan-shared-py",
+   "bytes": 485,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 580,
+    "py": 608,
+    "nodejs": 622,
+    "powershell": 608,
+    "bare": 580
+   }
+  },
+  {
+   "path": "gyldan-shared-py/pyproject.toml",
+   "group": "gyldan-shared-py",
+   "bytes": 847,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 937,
+    "py": 989,
+    "nodejs": 1015,
+    "powershell": 989,
+    "bare": 937
+   }
+  },
+  {
+   "path": "gyldan-shared-py/src/gyldan_shared/__init__.py",
+   "group": "gyldan-shared-py",
+   "bytes": 585,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 690,
+    "py": 712,
+    "nodejs": 723,
+    "powershell": 712,
+    "bare": 690
+   }
+  },
+  {
+   "path": "gyldan-shared-py/src/gyldan_shared/__main__.py",
+   "group": "gyldan-shared-py",
+   "bytes": 48,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 153,
+    "py": 161,
+    "nodejs": 165,
+    "powershell": 161,
+    "bare": 153
+   }
+  },
+  {
+   "path": "gyldan-shared-py/src/gyldan_shared/_graph.py",
+   "group": "gyldan-shared-py",
+   "bytes": 2866,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2969,
+    "py": 3125,
+    "nodejs": 3203,
+    "powershell": 3125,
+    "bare": 2969
+   }
+  },
+  {
+   "path": "gyldan-shared-py/src/gyldan_shared/_logging.py",
+   "group": "gyldan-shared-py",
+   "bytes": 3692,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3797,
+    "py": 4043,
+    "nodejs": 4166,
+    "powershell": 4043,
+    "bare": 3797
+   }
+  },
+  {
+   "path": "gyldan-shared-py/src/gyldan_shared/_migration.py",
+   "group": "gyldan-shared-py",
+   "bytes": 8209,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8316,
+    "py": 8770,
+    "nodejs": 8997,
+    "powershell": 8770,
+    "bare": 8316
+   }
+  },
+  {
+   "path": "gyldan-shared-py/src/gyldan_shared/changes.py",
+   "group": "gyldan-shared-py",
+   "bytes": 10949,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 11053,
+    "py": 11661,
+    "nodejs": 11965,
+    "powershell": 11661,
+    "bare": 11053
+   }
+  },
+  {
+   "path": "gyldan-shared-py/src/gyldan_shared/cli.py",
+   "group": "gyldan-shared-py",
+   "bytes": 8825,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 8925,
+    "py": 9261,
+    "nodejs": 9429,
+    "powershell": 9261,
+    "bare": 8925
+   }
+  },
+  {
+   "path": "gyldan-shared-py/src/gyldan_shared/core_provider.py",
+   "group": "gyldan-shared-py",
+   "bytes": 31476,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 31586,
+    "py": 33190,
+    "nodejs": 33992,
+    "powershell": 33190,
+    "bare": 31586
+   }
+  },
+  {
+   "path": "gyldan-shared-py/src/gyldan_shared/model.py",
+   "group": "gyldan-shared-py",
+   "bytes": 6024,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6126,
+    "py": 6426,
+    "nodejs": 6576,
+    "powershell": 6426,
+    "bare": 6126
+   }
+  },
+  {
+   "path": "gyldan-shared-py/src/gyldan_shared/provider.py",
+   "group": "gyldan-shared-py",
+   "bytes": 13872,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 13977,
+    "py": 14649,
+    "nodejs": 14985,
+    "powershell": 14649,
+    "bare": 13977
+   }
+  },
+  {
+   "path": "gyldan-store/CMakeLists.txt",
+   "group": "gyldan-store",
+   "bytes": 3008,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3094,
+    "py": 3208,
+    "nodejs": 3265,
+    "powershell": 3208,
+    "bare": 3094
+   }
+  },
+  {
+   "path": "gyldan-store/CMakePresets.json",
+   "group": "gyldan-store",
+   "bytes": 2045,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2134,
+    "py": 2330,
+    "nodejs": 2428,
+    "powershell": 2330,
+    "bare": 2134
+   }
+  },
+  {
+   "path": "gyldan-store/cmake/GyldanStoreChecking.cmake",
+   "group": "gyldan-store",
+   "bytes": 1081,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 1184,
+    "py": 1228,
+    "nodejs": 1250,
+    "powershell": 1228,
+    "bare": 1184
+   }
+  },
+  {
+   "path": "gyldan-store/cmake/gyldan-store-config.cmake.in",
+   "group": "gyldan-store",
+   "bytes": 252,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 358,
+    "py": 372,
+    "nodejs": 379,
+    "powershell": 372,
+    "bare": 358
+   }
+  },
+  {
+   "path": "gyldan-store/cmake/unchecked/gyldan/store/default_check.h",
+   "group": "gyldan-store",
+   "bytes": 314,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 430,
+    "py": 448,
+    "nodejs": 457,
+    "powershell": 448,
+    "bare": 430
+   }
+  },
+  {
+   "path": "gyldan-store/include/gyldan/store/concepts.h",
+   "group": "gyldan-store",
+   "bytes": 2326,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2429,
+    "py": 2565,
+    "nodejs": 2633,
+    "powershell": 2565,
+    "bare": 2429
+   }
+  },
+  {
+   "path": "gyldan-store/include/gyldan/store/default_check.h",
+   "group": "gyldan-store",
+   "bytes": 504,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 612,
+    "py": 634,
+    "nodejs": 645,
+    "powershell": 634,
+    "bare": 612
+   }
+  },
+  {
+   "path": "gyldan-store/include/gyldan/store/detail/directory.h",
+   "group": "gyldan-store",
+   "bytes": 2454,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2565,
+    "py": 2707,
+    "nodejs": 2778,
+    "powershell": 2707,
+    "bare": 2565
+   }
+  },
+  {
+   "path": "gyldan-store/include/gyldan/store/layout.h",
+   "group": "gyldan-store",
+   "bytes": 3919,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 4020,
+    "py": 4224,
+    "nodejs": 4326,
+    "powershell": 4224,
+    "bare": 4020
+   }
+  },
+  {
+   "path": "gyldan-store/include/gyldan/store/plain_store.h",
+   "group": "gyldan-store",
+   "bytes": 34054,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 34160,
+    "py": 35934,
+    "nodejs": 36821,
+    "powershell": 35934,
+    "bare": 34160
+   }
+  },
+  {
+   "path": "gyldan-store/include/gyldan/store/reference.h",
+   "group": "gyldan-store",
+   "bytes": 14805,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 14909,
+    "py": 15787,
+    "nodejs": 16226,
+    "powershell": 15787,
+    "bare": 14909
+   }
+  },
+  {
+   "path": "gyldan-store/include/gyldan/store/store.h",
+   "group": "gyldan-store",
+   "bytes": 86,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 186,
+    "py": 194,
+    "nodejs": 198,
+    "powershell": 194,
+    "bare": 186
+   }
+  },
+  {
+   "path": "gyldan-store/include/gyldan/store/types.h",
+   "group": "gyldan-store",
+   "bytes": 5179,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5279,
+    "py": 5611,
+    "nodejs": 5777,
+    "powershell": 5611,
+    "bare": 5279
+   }
+  },
+  {
+   "path": "gyldan-validator/CMakeLists.txt",
+   "group": "gyldan-validator",
+   "bytes": 5859,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 5949,
+    "py": 6195,
+    "nodejs": 6318,
+    "powershell": 6195,
+    "bare": 5949
+   }
+  },
+  {
+   "path": "gyldan-validator/CMakePresets.json",
+   "group": "gyldan-validator",
+   "bytes": 2752,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2845,
+    "py": 3019,
+    "nodejs": 3106,
+    "powershell": 3019,
+    "bare": 2845
+   }
+  },
+  {
+   "path": "gyldan-validator/cmake/gyldan-validator-config.cmake.in",
+   "group": "gyldan-validator",
+   "bytes": 233,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 347,
+    "py": 365,
+    "nodejs": 374,
+    "powershell": 365,
+    "bare": 347
+   }
+  },
+  {
+   "path": "gyldan-validator/include/gyldan/validator/validator.h",
+   "group": "gyldan-validator",
+   "bytes": 2838,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 2950,
+    "py": 3160,
+    "nodejs": 3265,
+    "powershell": 3160,
+    "bare": 2950
+   }
+  },
+  {
+   "path": "gyldan-validator/pyproject.toml",
+   "group": "gyldan-validator",
+   "bytes": 610,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 700,
+    "py": 742,
+    "nodejs": 763,
+    "powershell": 742,
+    "bare": 700
+   }
+  },
+  {
+   "path": "gyldan-validator/python/gyldan_validator/__init__.py",
+   "group": "gyldan-validator",
+   "bytes": 21013,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 21124,
+    "py": 22470,
+    "nodejs": 23143,
+    "powershell": 22470,
+    "bare": 21124
+   }
+  },
+  {
+   "path": "gyldan-validator/python/gyldan_validator/_primitives.py",
+   "group": "gyldan-validator",
+   "bytes": 3035,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 3149,
+    "py": 3327,
+    "nodejs": 3416,
+    "powershell": 3327,
+    "bare": 3149
+   }
+  },
+  {
+   "path": "gyldan-validator/src/primitives.cpp",
+   "group": "gyldan-validator",
+   "bytes": 6503,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 6597,
+    "py": 6977,
+    "nodejs": 7167,
+    "powershell": 6977,
+    "bare": 6597
+   }
+  },
+  {
+   "path": "gyldan-validator/src/primitives.h",
+   "group": "gyldan-validator",
+   "bytes": 361,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 453,
+    "py": 485,
+    "nodejs": 501,
+    "powershell": 485,
+    "bare": 453
+   }
+  },
+  {
+   "path": "gyldan-validator/src/validator.cpp",
+   "group": "gyldan-validator",
+   "bytes": 30113,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 30206,
+    "py": 31810,
+    "nodejs": 32612,
+    "powershell": 31810,
+    "bare": 30206
+   }
+  },
+  {
+   "path": "gyldan-validator/src/xid_15_1.inc",
+   "group": "gyldan-validator",
+   "bytes": 32672,
+   "binary": false,
+   "latin1": false,
+   "record": {
+    "bash": 32764,
+    "py": 35680,
+    "nodejs": 37138,
+    "powershell": 35680,
+    "bare": 32764
+   }
+  }
+ ],
+ "parts": {
+  "bash": {
+   "524288": 8,
+   "102400": 39
+  },
+  "py": {
+   "524288": 9,
+   "102400": 41
+  },
+  "nodejs": {
+   "524288": 9,
+   "102400": 42
+  },
+  "powershell": {
+   "524288": 9,
+   "102400": 41
+  },
+  "bare": {
+   "524288": 8,
+   "102400": 38
+  }
+ }
+}
