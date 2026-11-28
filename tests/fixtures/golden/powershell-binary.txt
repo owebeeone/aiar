@@ -1,0 +1,122 @@
+#Requires -Version 5.1
+
+$SEPARATOR="++++++++++--------:11111111-2222-4333-8444-555555555555:"
+
+function Escape-Regex {
+    param(
+        [string]$String
+    )
+    return [System.Text.RegularExpressions.Regex]::Escape($String)
+}
+
+function Safe-Dest {
+    param(
+        [string]$RelativePath
+    )
+    if ([System.IO.Path]::IsPathRooted($RelativePath)) {
+        throw "Absolute path not allowed: $RelativePath"
+    }
+
+    $resolvedPath = [System.IO.Path]::GetFullPath((Join-Path -Path $PWD.Path -ChildPath $RelativePath))
+    
+    if (-not $resolvedPath.StartsWith($PWD.Path)) {
+        throw "Path escapes output root: $RelativePath"
+    }
+    return $resolvedPath
+}
+
+function Extract-All {
+    $scriptPath = $PSCommandPath
+    # Read as ISO-8859-1 (a 1:1 byte<->char mapping) so text in any encoding is
+    # written back byte-for-byte.
+    $latin1 = [System.Text.Encoding]::GetEncoding(28591)
+    $utf8 = New-Object System.Text.UTF8Encoding $false
+    $scriptContent = [System.IO.File]::ReadAllText($scriptPath, $latin1)
+
+    $sep = Escape-Regex "$SEPARATOR"
+    # \z (not \Z): in .NET \Z also matches before a final newline, which would drop it.
+    $pattern = "(?ms)^#\s?$sep([tb]):([^\n]+)\n(.*?)(?=(^#\s?$sep[tb]:|\z))"
+
+    $found = [System.Text.RegularExpressions.Regex]::Matches($scriptContent, $pattern)
+
+    if ($found.Count -eq 0) {
+        Write-Error "No payload sections found in data block."
+        exit 1
+    }
+
+    foreach ($match in $found) {
+        $ftype = $match.Groups[1].Value
+        $relPath = $utf8.GetString($latin1.GetBytes($match.Groups[2].Value.Trim()))
+        $body = $match.Groups[3].Value
+
+        try {
+            $dest = Safe-Dest -RelativePath $relPath
+        }
+        catch {
+            Write-Warning "Warning: $_. Skipping."
+            continue
+        }
+
+        if (Test-Path -LiteralPath $dest) {
+            Write-Output "Skipping already existing file: '$dest'"
+            continue
+        }
+
+        Write-Output "Creating: $dest"
+        $null = New-Item -ItemType Directory -Force -Path (Split-Path -Path $dest -Parent)
+
+        $uncommentedBody = $body -replace '(?m)^#\s?' , ''
+
+        if ($ftype -eq 't') { # Text file
+            [System.IO.File]::WriteAllBytes($dest, $latin1.GetBytes($uncommentedBody))
+        }
+        elseif ($ftype -eq 'b') { # Binary file
+            $cleanBase64String = $uncommentedBody -replace '\s'
+            $bytes = [System.Convert]::FromBase64String($cleanBase64String)
+            [System.IO.File]::WriteAllBytes($dest, $bytes)
+        }
+        else {
+            Write-Warning "Unknown file type '$ftype' for '$relPath'. Skipping."
+        }
+    }
+}
+
+# --- Main execution ---
+Extract-All
+Write-Output "Extraction complete."
+
+# The script must exit here to prevent PowerShell from trying to interpret the payload.
+exit 0
+
+# --- PAYLOAD ---
+# ++++++++++--------:11111111-2222-4333-8444-555555555555:b:assets/blob.bin
+# AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4
+# OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3Bx
+# cnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmq
+# q6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj
+# 5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/wABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhsc
+# HR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RV
+# VldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2O
+# j5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbH
+# yMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8A
+# AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5
+# Ojs8PT4/QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vcHFy
+# c3R1dnd4eXp7fH1+f4CBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGio6Slpqeoqaqr
+# rK2ur7CxsrO0tba3uLm6u7y9vr/AwcLDxMXGx8jJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk
+# 5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7/
+# ++++++++++--------:11111111-2222-4333-8444-555555555555:t:empty.txt
+# ++++++++++--------:11111111-2222-4333-8444-555555555555:t:readme.md
+# # Title
+# 
+# Some text.
+# ++++++++++--------:11111111-2222-4333-8444-555555555555:t:src/crlf.txt
+# line one
+# line two
+# ++++++++++--------:11111111-2222-4333-8444-555555555555:t:src/main.c
+# int main(void) {
+#     return 0;
+# }
+# ++++++++++--------:11111111-2222-4333-8444-555555555555:t:src/no_newline.txt
+# last line without newline
+# ++++++++++--------:11111111-2222-4333-8444-555555555555:t:src/utf8.txt
+# café   über

@@ -1,0 +1,44 @@
+{
+  "parts": [
+    ["release.aiar.sh", 1, 10, "release.aiar.01of10.sh"],
+    ["release.aiar.sh", 10, 10, "release.aiar.10of10.sh"],
+    ["release.aiar.sh.txt", 1, 10, "release.aiar.01of10.sh.txt"],
+    ["release.aiar.py", 1, 10, "release.aiar.01of10.py"],
+    ["release.sh", 1, 10, "release.aiar.01of10.sh"],
+    ["release.sh.txt", 1, 10, "release.aiar.01of10.sh.txt"],
+    ["release.aiar", 1, 10, "release.01of10.aiar"],
+    ["notes.txt", 1, 10, "notes.aiar.01of10.txt"],
+    ["release", 1, 10, "release.aiar.01of10"],
+    ["release.sh", 3, 9, "release.aiar.3of9.sh"],
+    ["release.sh", 7, 100, "release.aiar.007of100.sh"],
+    ["release.ps1", 2, 2, "release.aiar.2of2.ps1"],
+    ["release.psm1", 1, 2, "release.aiar.1of2.psm1"],
+    ["release.js", 1, 2, "release.aiar.1of2.js"],
+    ["release.zsh", 1, 2, "release.aiar.1of2.zsh"],
+    ["release.bash", 1, 2, "release.aiar.1of2.bash"],
+    ["Release.SH", 1, 2, "Release.aiar.1of2.SH"],
+    ["release.AIAR", 1, 2, "release.1of2.AIAR"],
+    ["release.AIAR.ps1", 1, 2, "release.AIAR.1of2.ps1"],
+    ["release.v1.sh", 1, 2, "release.v1.aiar.1of2.sh"],
+    ["release.tar", 1, 2, "release.tar.aiar.1of2"],
+    ["release.py.txt", 1, 2, "release.aiar.1of2.py.txt"],
+    ["release.aiar.txt", 1, 2, "release.aiar.1of2.txt"],
+    ["out/release.sh", 1, 2, "release.aiar.1of2.sh"]
+  ],
+  "directories": [
+    ["release.aiar.sh.txt", "release.aiar.sh.txt.parts"],
+    ["out/release.aiar.sh.txt", "out/release.aiar.sh.txt.parts"],
+    ["release.sh", "release.sh.parts"],
+    ["release", "release.parts"]
+  ],
+  "leftovers": [
+    ["release.sh.new-6f1c2a9e-0b7d-4e3a-9a51-2d8c4f7e1b30", "release.sh", ["new", "6f1c2a9e-0b7d-4e3a-9a51-2d8c4f7e1b30"]],
+    ["release.sh.parts.old-6f1c2a9e-0b7d-4e3a-9a51-2d8c4f7e1b30", "release.sh.parts", ["old", "6f1c2a9e-0b7d-4e3a-9a51-2d8c4f7e1b30"]],
+    ["release.sh.parts.old-keep", "release.sh.parts", null],
+    ["release.sh.old-6F1C2A9E-0B7D-4E3A-9A51-2D8C4F7E1B30", "release.sh", null],
+    ["release.sh.old-6f1c2a9e0b7d4e3a9a512d8c4f7e1b30", "release.sh", null],
+    ["release.sh.old-6f1c2a9e-0b7d-4e3a-9a51-2d8c4f7e1b30x", "release.sh", null],
+    ["release.sh.parts.old-6f1c2a9e-0b7d-4e3a-9a51-2d8c4f7e1b30", "release.sh", null],
+    ["other.sh.new-6f1c2a9e-0b7d-4e3a-9a51-2d8c4f7e1b30", "release.sh", null]
+  ]
+}

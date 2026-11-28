@@ -1,0 +1,13 @@
+SEPARATOR="++++++++++--------:11111111-2222-4333-8444-555555555555:"
+
+++++++++++--------:11111111-2222-4333-8444-555555555555:b:empty.txt
+++++++++++--------:11111111-2222-4333-8444-555555555555:b:readme.md
+IyBUaXRsZQoKU29tZSB0ZXh0Lgo=
+++++++++++--------:11111111-2222-4333-8444-555555555555:b:src/crlf.txt
+bGluZSBvbmUNCmxpbmUgdHdvDQo=
+++++++++++--------:11111111-2222-4333-8444-555555555555:b:src/main.c
+aW50IG1haW4odm9pZCkgewogICAgcmV0dXJuIDA7Cn0K
+++++++++++--------:11111111-2222-4333-8444-555555555555:b:src/no_newline.txt
+bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==
+++++++++++--------:11111111-2222-4333-8444-555555555555:b:src/utf8.txt
+Y2Fmw6kg4oCoIMO8YmVyCg==

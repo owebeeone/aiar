@@ -1,0 +1,2 @@
+# Byte-exact fixtures: never convert their line endings on checkout.
+tests/fixtures/golden/** -text

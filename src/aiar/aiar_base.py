@@ -21,8 +21,10 @@ import glob
 import os
 import sys
 from typing import Generator, Optional
-import uuid
+import uuid  # noqa: F401  (rust/tools/gen_templates.py patches aiar_base.uuid.uuid4)
 from pathlib import Path
+
+from . import records as _records
 
 # The 'pathspec' library is the standard for parsing .gitignore files.
 # This script will check if it's installed and provide instructions if not.
@@ -528,268 +530,74 @@ def find_files_to_archive(paths, spec, base_dir, verbose=False) -> Generator[Pat
                 yield full_path
 
 
-# Bytes allowed in a text file: tab, LF, FF, CR, printable ASCII, and every byte >= 0x80
-# so that any ASCII-compatible 8-bit or multi-byte encoding (Latin-1, cp1252, UTF-8,
-# Shift-JIS, ...) counts as text. Any other control byte (NUL, BEL, ESC, DEL, ...)
-# makes the file binary; this also classifies UTF-16/UTF-32 files as binary.
-_TEXT_BYTES = bytes([9, 10, 12, 13]) + bytes(range(0x20, 0x7F)) + bytes(range(0x80, 0x100))
-
-
-def is_binary_file(filepath):
-    """Detect if a file must be stored as binary (base64)."""
-    try:
-        with open(filepath, "rb") as f:
-            data = f.read()
-        return bool(data.translate(None, _TEXT_BYTES))
-    except Exception:
-        return False
+# Record and header rendering lives in records.py; these names are kept here
+# because tools and tests patch or call them on this module.
+is_binary_file = _records.is_binary_file
 
 
 def _has_non_utf8_text(files_to_archive, binary_all=False):
     """Check if any text (non-binary) file is not valid UTF-8."""
-    if binary_all:
-        return False
-    for filepath in files_to_archive:
-        if is_binary_file(filepath):
-            continue
-        try:
-            Path(filepath).read_bytes().decode("utf-8")
-        except UnicodeDecodeError:
-            return True
-        except OSError:
-            continue
-    return False
+    return _records.has_non_utf8_text(files_to_archive, binary_all)
 
 
-def _write_aiar_data_section(output_file, files_to_archive, base_dir, separator, binary_all=False, comment_prefix="", verbose=False):
-    """Common function to write the data section of aiar archives.
-    
-    This handles the actual file encoding and writing, used by all formats.
-    
-    Args:
-        output_file: File object to write the archive to
-        files_to_archive: Set/list of Path objects to include
-        base_dir: Base directory for relative paths
-        separator: The separator string to use
-        binary_all: If True, encode all files as binary (base64)
-        comment_prefix: Prefix for commenting (e.g., "# ", "// ", or "" for uncommented)
-        verbose: If True, print filenames as they are added
-    """
-    import base64
+def _write_header_and_records(output_file, files_to_archive, base_dir, lang, variant, binary_all, verbose):
+    # A unique separator prevents collisions with file content:
+    # ++++++++++--------:UUID:
+    separator = _records.new_separator()
+    output_file.write(_records.render_header_text(lang, separator, variant))
+    _records.write_records(output_file, files_to_archive, base_dir, separator, lang, binary_all, verbose)
 
-    sorted_files = sorted(list(files_to_archive))
-
-    for filepath in sorted_files:
-        try:
-            # Create a relative path for the archive to preserve structure.
-            relative_path = filepath.relative_to(base_dir).as_posix()
-            
-            if verbose:
-                # stderr, so verbose output never ends up inside an archive written to stdout
-                print(f"Adding: {relative_path}", file=sys.stderr)
-
-            # Determine if file should be binary
-            is_binary = binary_all or is_binary_file(filepath)
-            
-            if is_binary:
-                # Binary file: [comment_prefix]SEPARATOR:b:filepath
-                output_file.write(f"{comment_prefix}{separator}b:{relative_path}\n")
-                with open(filepath, "rb") as f:
-                    data = f.read()
-                    encoded = base64.b64encode(data).decode("ascii")
-                    # Write base64 in chunks of 76 chars for readability
-                    for i in range(0, len(encoded), 76):
-                        output_file.write(f"{comment_prefix}{encoded[i:i+76]}\n")
-            else:
-                # Text file: [comment_prefix]SEPARATOR:t:filepath
-                # Text is copied byte-for-byte in whatever encoding it uses (and with its
-                # original line endings). Bytes that aren't valid UTF-8 are carried as
-                # surrogate escapes, so output_file must use errors="surrogateescape".
-                content = Path(filepath).read_bytes().decode("utf-8", errors="surrogateescape")
-                # Ensure we end with a newline for proper parsing
-                if content and not content.endswith("\n"):
-                    content += "\n"
-                if comment_prefix and content:
-                    # Comment each line; split only on LF so CR/FF stay inside their line
-                    content = comment_prefix + content[:-1].replace("\n", "\n" + comment_prefix) + "\n"
-                output_file.write(f"{comment_prefix}{separator}t:{relative_path}\n{content}")
-        except Exception as e:
-            print(
-                f"Warning: Could not read file '{filepath}'. Skipping. Error: {e}",
-                file=sys.stderr,
-            )
-
-def _check_if_binary_file(files_to_archive):
-    """Check if any of the files in the archive are binary."""
-    for filepath in files_to_archive:
-        if is_binary_file(filepath):
-            return True
-    return False
 
 def create_aiar_bash(output_file, files_to_archive, base_dir, binary_all=False, verbose=False):
     """Generates a bash self-extracting aiar script.
-    
+
     Binary files are base64-encoded with :b: marker.
     Text files use :t: marker and are written line-by-line.
     Format: SEPARATOR:X:Y:filepath where X is UUID and Y is 'b' or 't'
-    
-    Note, a limitation of text files is that files without a trailing newline 
+
+    Note, a limitation of text files is that files without a trailing newline
     will have a newline added to the end of the file. If this is undesirable,
     you can use the --binary-all option to encode all files as binary.
-    
-    Args:
-        output_file: File object to write the archive to
-        files_to_archive: Set/list of Path objects to include
-        base_dir: Base directory for relative paths
-        binary_all: If True, encode all files as binary (base64)
-        verbose: If True, print filenames as they are added
     """
-    # Generate a unique separator to prevent collisions with file content.
-    # Format: ++++++++++--------:UUID:
-    separator_uuid = str(uuid.uuid4())
-    separator = f"++++++++++--------:{separator_uuid}:"
-
-    # Write the header, injecting the unique separator.
-    # Normalize all line ending types to \n only, then add " #" to end of each line
-    # to make any stray \r characters harmless (they'll be in comments)
-    # Skip the first line (shebang) which must not have anything after it
-    # Empty lines get just "#" without the space
-    if binary_all or _check_if_binary_file(files_to_archive):
-        binary_supplement = AIAR_BINARY_SUPPLEMENT
-    else:
-        binary_supplement = ""
-
-    header = AIAR_HEADER.format(
-        separator=separator,
-        binary_supplement=binary_supplement).replace('\r\n', '\n').replace('\r', '\n')
-    lines = header.split('\n')
-    header_with_comments = lines[0] + '\n' + '\n'.join('#' if line == '' else line + ' #' for line in lines[1:]) + '\n'
-    output_file.write(header_with_comments)
-
-    # Write the data section using the common function
-    _write_aiar_data_section(output_file, files_to_archive, base_dir, separator, binary_all, verbose=verbose)
+    binary = binary_all or _records.has_binary_file(files_to_archive)
+    variant = _records.HeaderVariant(binary_supplement=binary)
+    _write_header_and_records(output_file, files_to_archive, base_dir, "bash", variant, binary_all, verbose)
 
 
 def create_aiar_python(output_file, files_to_archive, base_dir, binary_all=False, verbose=False):
     """Generates a Python self-extracting aiar script.
-    
-    Binary files are base64-encoded with :b: marker.
-    Text files use :t: marker and are embedded as commented text.
-    Format: # SEPARATOR:X:Y:filepath where X is UUID and Y is 'b' or 't'
-    
-    The Python script uses regex to extract files from the commented sections.
-    
-    Args:
-        output_file: File object to write the archive to
-        files_to_archive: Set/list of Path objects to include
-        base_dir: Base directory for relative paths
-        binary_all: If True, encode all files as binary (base64)
-        verbose: If True, print filenames as they are added
+
+    Data lines are commented with "# "; a latin-1 coding line is added when a
+    text file is not valid UTF-8.
     """
-    # Generate a unique separator to prevent collisions with file content.
-    # Format: ++++++++++--------:UUID:
-    separator_uuid = str(uuid.uuid4())
-    separator = f"++++++++++--------:{separator_uuid}:"
-
-    # Write the header, injecting the unique separator.
-    coding_line = "# -*- coding: latin-1 -*-" if _has_non_utf8_text(files_to_archive, binary_all) else ""
-    output_file.write(AIAR_PYTHON_HEADER.format(separator=separator, coding_line=coding_line))
-
-    # Write the data section with "# " comment prefix
-    _write_aiar_data_section(output_file, files_to_archive, base_dir, separator, binary_all, comment_prefix="# ", verbose=verbose)
+    variant = _records.HeaderVariant(latin1=_has_non_utf8_text(files_to_archive, binary_all))
+    _write_header_and_records(output_file, files_to_archive, base_dir, "py", variant, binary_all, verbose)
 
 
 def create_aiar_nodejs(output_file, files_to_archive, base_dir, binary_all=False, verbose=False):
-    """Generates a Node.js self-extracting aiar script.
-    
-    Binary files are base64-encoded with :b: marker.
-    Text files use :t: marker and are embedded as commented text.
-    Format: // SEPARATOR:X:Y:filepath where X is UUID and Y is 'b' or 't'
-    
-    The Node.js script uses regex to extract files from the commented sections.
-    
-    Args:
-        output_file: File object to write the archive to
-        files_to_archive: Set/list of Path objects to include
-        base_dir: Base directory for relative paths
-        binary_all: If True, encode all files as binary (base64)
-        verbose: If True, print filenames as they are added
-    """
-    # Generate a unique separator to prevent collisions with file content.
-    # Format: ++++++++++--------:UUID:
-    separator_uuid = str(uuid.uuid4())
-    separator = f"++++++++++--------:{separator_uuid}:"
-
-    # Write the header, injecting the unique separator.
-    output_file.write(NODE_JS_HEADER.format(separator=separator))
-
-    # Write the data section with "// " comment prefix
-    _write_aiar_data_section(output_file, files_to_archive, base_dir, separator, binary_all, comment_prefix="// ", verbose=verbose)
+    """Generates a Node.js self-extracting aiar script (data lines commented with "// ")."""
+    _write_header_and_records(output_file, files_to_archive, base_dir, "nodejs", _records.HeaderVariant(), binary_all, verbose)
 
 
 def create_aiar_powershell(output_file, files_to_archive, base_dir, binary_all=False, verbose=False):
-    """Generates a PowerShell self-extracting aiar script.
-    
-    Binary files are base64-encoded with :b: marker.
-    Text files use :t: marker and are embedded as commented text.
-    Format: # SEPARATOR:X:Y:filepath where X is UUID and Y is 'b' or 't'
-    
-    The PowerShell script uses regex to extract files from the commented sections.
-    
-    Args:
-        output_file: File object to write the archive to
-        files_to_archive: Set/list of Path objects to include
-        base_dir: Base directory for relative paths
-        binary_all: If True, encode all files as binary (base64)
-        verbose: If True, print filenames as they are added
-    """
-    # Generate a unique separator to prevent collisions with file content.
-    # Format: ++++++++++--------:UUID:
-    separator_uuid = str(uuid.uuid4())
-    separator = f"++++++++++--------:{separator_uuid}:"
-
-    # Write the header, injecting the unique separator.
-    output_file.write(POWERSHELL_HEADER.format(separator=separator))
-
-    # Write the data section with "# " comment prefix
-    _write_aiar_data_section(output_file, files_to_archive, base_dir, separator, binary_all, comment_prefix="# ", verbose=verbose)
+    """Generates a PowerShell self-extracting aiar script (data lines commented with "# ")."""
+    _write_header_and_records(output_file, files_to_archive, base_dir, "powershell", _records.HeaderVariant(), binary_all, verbose)
 
 
 def create_aiar_bare(output_file, files_to_archive, base_dir, binary_all=False, verbose=False):
     """Generates a bare data file without self-extraction script.
-    
-    This format only includes the separator definition and the file data,
-    without any extraction logic. Useful for embedding in other tools or
-    for manual processing.
-    
-    Binary files are base64-encoded with :b: marker.
-    Text files use :t: marker.
-    Format: SEPARATOR:X:Y:filepath where X is UUID and Y is 'b' or 't'
-    
-    Args:
-        output_file: File object to write the archive to
-        files_to_archive: Set/list of Path objects to include
-        base_dir: Base directory for relative paths
-        binary_all: If True, encode all files as binary (base64)
-        verbose: If True, print filenames as they are added
+
+    It holds only the separator definition and the records, for other tools
+    or `aiar extract`.
     """
-    # Generate a unique separator to prevent collisions with file content.
-    # Format: ++++++++++--------:UUID:
-    separator_uuid = str(uuid.uuid4())
-    separator = f"++++++++++--------:{separator_uuid}:"
-
-    # Write just the separator definition
-    output_file.write(f"SEPARATOR=\"{separator}\"\n\n")
-
-    # Write the data section using the common function
-    _write_aiar_data_section(output_file, files_to_archive, base_dir, separator, binary_all, verbose=verbose)
+    _write_header_and_records(output_file, files_to_archive, base_dir, "bare", _records.HeaderVariant(), binary_all, verbose)
 
 
 def create_aiar(output_file, files_to_archive, base_dir, binary_all=False, lang="bash", verbose=False):
     """Dispatches to the appropriate aiar generator based on language.
-    
+
     Args:
-        output_file: File object to write the archive to
+        output_file: Text stream (UTF-8, errors="surrogateescape") to write to
         files_to_archive: Set/list of Path objects to include
         base_dir: Base directory for relative paths
         binary_all: If True, encode all files as binary (base64)

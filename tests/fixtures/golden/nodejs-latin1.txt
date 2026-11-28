@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+
+const fs = require('fs');
+const path = require('path');
+
+function escapeRegex(str) {
+    // This escapes all characters that have a special meaning in a regex.
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+const SEPARATOR = "++++++++++--------:11111111-2222-4333-8444-555555555555:";
+const SEP = escapeRegex(SEPARATOR);
+
+function safeDest(rel) {
+    if (path.isAbsolute(rel)) {
+        throw new Error(`Absolute path not allowed: ${rel}`);
+    }
+    const dest = path.resolve(process.cwd(), rel);
+    // Ensure the resolved path is still within the current working directory.
+    if (!dest.startsWith(process.cwd())) {
+        throw new Error(`Path escapes output root: ${rel}`);
+    }
+    return dest;
+}
+
+function extractAll() {
+    // Read this script's own source as latin1 (a 1:1 byte<->char mapping) so text
+    // in any encoding is written back byte-for-byte.
+    const scriptContent = fs.readFileSync(__filename, 'latin1');
+
+    // This regex finds all commented payload blocks directly from the script's source.
+    // It looks for a '//'-commented separator line, captures type/path, then captures
+    // all subsequent commented lines until the next separator or the end of the file.
+    // JS regex has no \Z anchor; (?![\s\S]) matches only at the very end of input.
+    const pat = new RegExp(
+        `^// ?${SEP}([tb]):([^\\n]+)\\n(.*?)(?=(^// ?${SEP}[tb]:|(?![\\s\\S])))`,
+        'gms' // g: global, m: multiline, s: dotall
+    );
+
+    const matches = [...scriptContent.matchAll(pat)];
+
+    if (matches.length === 0) {
+        console.error("Error: No payload sections found in data block.");
+        process.exit(1);
+    }
+    
+    for (const match of matches) {
+        const [, ftype, relPath, body] = match;
+        const cleanPath = Buffer.from(relPath.trim(), 'latin1').toString('utf8');
+        
+        let dest;
+        try {
+            dest = safeDest(cleanPath);
+        } catch (e) {
+            console.warn(`Warning: ${e.message}. Skipping.`);
+            continue;
+        }
+
+        if (fs.existsSync(dest)) {
+            console.log(`Skipping already existing file: '${dest}'`);
+            continue;
+        }
+
+        console.log(`Creating: ${dest}`);
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+
+        // The captured body is still commented. We must uncomment it.
+        // This regex removes a leading '//' and an optional space from each line.
+        const uncommentedBody = body.replace(/^\/\/ ?/gm, '');
+
+        if (ftype === 't') { // Text file
+            fs.writeFileSync(dest, Buffer.from(uncommentedBody, 'latin1'));
+        } else { // Binary file
+            // Decode the base64 content into a buffer and write it.
+            const buffer = Buffer.from(uncommentedBody.trim(), 'base64');
+            fs.writeFileSync(dest, buffer);
+        }
+    }
+}
+
+extractAll();
+console.log("Extraction complete.");
+process.exit(0);
+// ++++++++++--------:11111111-2222-4333-8444-555555555555:t:empty.txt
+// ++++++++++--------:11111111-2222-4333-8444-555555555555:t:legacy/latin1.txt
+// caf�
+// ++++++++++--------:11111111-2222-4333-8444-555555555555:t:readme.md
+// # Title
+// 
+// Some text.
+// ++++++++++--------:11111111-2222-4333-8444-555555555555:t:src/crlf.txt
+// line one
+// line two
+// ++++++++++--------:11111111-2222-4333-8444-555555555555:t:src/main.c
+// int main(void) {
+//     return 0;
+// }
+// ++++++++++--------:11111111-2222-4333-8444-555555555555:t:src/no_newline.txt
+// last line without newline
+// ++++++++++--------:11111111-2222-4333-8444-555555555555:t:src/utf8.txt
+// café   über

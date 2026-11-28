@@ -1,0 +1,102 @@
+#Requires -Version 5.1
+
+$SEPARATOR="++++++++++--------:11111111-2222-4333-8444-555555555555:"
+
+function Escape-Regex {
+    param(
+        [string]$String
+    )
+    return [System.Text.RegularExpressions.Regex]::Escape($String)
+}
+
+function Safe-Dest {
+    param(
+        [string]$RelativePath
+    )
+    if ([System.IO.Path]::IsPathRooted($RelativePath)) {
+        throw "Absolute path not allowed: $RelativePath"
+    }
+
+    $resolvedPath = [System.IO.Path]::GetFullPath((Join-Path -Path $PWD.Path -ChildPath $RelativePath))
+    
+    if (-not $resolvedPath.StartsWith($PWD.Path)) {
+        throw "Path escapes output root: $RelativePath"
+    }
+    return $resolvedPath
+}
+
+function Extract-All {
+    $scriptPath = $PSCommandPath
+    # Read as ISO-8859-1 (a 1:1 byte<->char mapping) so text in any encoding is
+    # written back byte-for-byte.
+    $latin1 = [System.Text.Encoding]::GetEncoding(28591)
+    $utf8 = New-Object System.Text.UTF8Encoding $false
+    $scriptContent = [System.IO.File]::ReadAllText($scriptPath, $latin1)
+
+    $sep = Escape-Regex "$SEPARATOR"
+    # \z (not \Z): in .NET \Z also matches before a final newline, which would drop it.
+    $pattern = "(?ms)^#\s?$sep([tb]):([^\n]+)\n(.*?)(?=(^#\s?$sep[tb]:|\z))"
+
+    $found = [System.Text.RegularExpressions.Regex]::Matches($scriptContent, $pattern)
+
+    if ($found.Count -eq 0) {
+        Write-Error "No payload sections found in data block."
+        exit 1
+    }
+
+    foreach ($match in $found) {
+        $ftype = $match.Groups[1].Value
+        $relPath = $utf8.GetString($latin1.GetBytes($match.Groups[2].Value.Trim()))
+        $body = $match.Groups[3].Value
+
+        try {
+            $dest = Safe-Dest -RelativePath $relPath
+        }
+        catch {
+            Write-Warning "Warning: $_. Skipping."
+            continue
+        }
+
+        if (Test-Path -LiteralPath $dest) {
+            Write-Output "Skipping already existing file: '$dest'"
+            continue
+        }
+
+        Write-Output "Creating: $dest"
+        $null = New-Item -ItemType Directory -Force -Path (Split-Path -Path $dest -Parent)
+
+        $uncommentedBody = $body -replace '(?m)^#\s?' , ''
+
+        if ($ftype -eq 't') { # Text file
+            [System.IO.File]::WriteAllBytes($dest, $latin1.GetBytes($uncommentedBody))
+        }
+        elseif ($ftype -eq 'b') { # Binary file
+            $cleanBase64String = $uncommentedBody -replace '\s'
+            $bytes = [System.Convert]::FromBase64String($cleanBase64String)
+            [System.IO.File]::WriteAllBytes($dest, $bytes)
+        }
+        else {
+            Write-Warning "Unknown file type '$ftype' for '$relPath'. Skipping."
+        }
+    }
+}
+
+# --- Main execution ---
+Extract-All
+Write-Output "Extraction complete."
+
+# The script must exit here to prevent PowerShell from trying to interpret the payload.
+exit 0
+
+# --- PAYLOAD ---
+# ++++++++++--------:11111111-2222-4333-8444-555555555555:b:empty.txt
+# ++++++++++--------:11111111-2222-4333-8444-555555555555:b:readme.md
+# IyBUaXRsZQoKU29tZSB0ZXh0Lgo=
+# ++++++++++--------:11111111-2222-4333-8444-555555555555:b:src/crlf.txt
+# bGluZSBvbmUNCmxpbmUgdHdvDQo=
+# ++++++++++--------:11111111-2222-4333-8444-555555555555:b:src/main.c
+# aW50IG1haW4odm9pZCkgewogICAgcmV0dXJuIDA7Cn0K
+# ++++++++++--------:11111111-2222-4333-8444-555555555555:b:src/no_newline.txt
+# bGFzdCBsaW5lIHdpdGhvdXQgbmV3bGluZQ==
+# ++++++++++--------:11111111-2222-4333-8444-555555555555:b:src/utf8.txt
+# Y2Fmw6kg4oCoIMO8YmVyCg==
