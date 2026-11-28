@@ -3,6 +3,15 @@
 28 November 2026. Design only. Written against aiar 0.2.0 (upstream `main`,
 `cab0986`).
 
+## Implementations
+
+aiar has two command-line implementations: the Python package and the Rust
+port in `rust/`, which promises the same options and byte-identical archives.
+Everything here applies to both. The two must produce identical sets for the
+same inputs and limit, apart from the random separator and set identifier, and
+each CLI's `aiar extract` must behave as specified below. The self-extractor
+templates are shared: the Rust copies are generated from the Python ones.
+
 ## Problem
 
 An archive can be too large to paste or upload where it is needed. The
