@@ -41,9 +41,22 @@ Written against aiar 0.2.0 (`cab0986`) plus the Rust port (`dd81e75`,
   interpreter (`bash`, `node`, `pwsh`) is missing, and the parity test needs a
   built `rust/target/release/aiar` (or `$AIAR_RUST_BIN`). Each phase's gate is
   the full suite run locally with **all three interpreters installed and the
-  Rust CLI built**, so that nothing is skipped, plus `cargo test`. It runs on
-  macOS and on Windows (zt-magenta), since part names, directory renames and
-  path handling differ.
+  Rust CLI built**, so that nothing is skipped, plus `cargo test`.
+- **Hosts** (decided 28 November 2026). Development happens mainly on
+  **zt-dabeest**. Gates run on whichever hosts cover the platforms a step
+  touches, since part names, directory renames, path handling and tool
+  variants differ:
+
+  | Host | Covers |
+  |---|---|
+  | zt-dabeest (main development) | Windows 11 (PowerShell) and Linux x86-64 under WSL |
+  | MacBook | macOS on ARM: POSIX with BSD tools, `/bin/bash` 3.2 |
+  | zt-rpi | Linux on ARM; work only on its XFS or Btrfs volume, never the root file system |
+  | zt-magenta | a second Windows host, with Git Bash |
+
+  A phase gate needs at least zt-dabeest (both Windows and WSL) and the
+  MacBook. Add zt-rpi for anything touching paths, file systems or the Rust
+  build.
 
 ## Structure
 
@@ -317,7 +330,7 @@ CLIs' `create --help` and the extractor usage text to match.
 | Each step | Its own tests, the existing suite and `cargo test` pass. |
 | Phase 1 | Step 1.2's byte-identity check on all five languages; templates regenerate unchanged; both implementations pack the GyldanDB fixture into the same parts, at the default (9) and at 100 KiB. |
 | Phase 2 | A real multi-part set of the GyldanDB release sources, made by each CLI, is identical apart from identifiers, and each part extracts on its own. |
-| Phase 3 | The conformance suite passes on all seven rows, on macOS and on Windows; running any single GyldanDB part rebuilds the full tree, both at the default and with `--max-size 100KiB` (where `database.h` is alone in an over-limit part). |
+| Phase 3 | The conformance suite passes on all seven rows on Windows 11 and WSL (zt-dabeest), macOS and Linux ARM (zt-rpi); running any single GyldanDB part rebuilds the full tree, both at the default and with `--max-size 100KiB` (where `database.h` is alone in an over-limit part). |
 | Phase 4 | Both `gearu plan --bump minor` checks report no problems. |
 
 ## Parallel work
