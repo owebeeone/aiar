@@ -1,8 +1,9 @@
 # Design: size-limited archives (`aiar create --max-size`)
 
 28 November 2026. Design only. Written against aiar 0.2.0 with the Rust port,
-at `cde666d` on `main`. Revised after the round-1 reviews; see
-[SIZE_LIMIT_DESIGN-RemPlan.md](SIZE_LIMIT_DESIGN-RemPlan.md).
+at `cde666d` on `main`. Revised after the round-1 and round-2 reviews; see
+[SIZE_LIMIT_DESIGN-RemPlan.md](SIZE_LIMIT_DESIGN-RemPlan.md) and
+[SIZE_LIMIT_DESIGN-RemPlan-2.md](SIZE_LIMIT_DESIGN-RemPlan-2.md).
 
 ## Implementations
 
@@ -122,7 +123,8 @@ in one part and still splits a whole-workspace archive into a few.
 | Without `-o`, several parts needed | nothing | the message above | 1 |
 | Malformed `--max-size`, or another usage error | nothing | usage message | 2 |
 | Replacement refused (see "Replacing earlier output") | nothing | the entries that block it | 1 |
-| Write or rename failure | nothing | the failure and what was left | 1 |
+| Write or rename failure before the new output is in place | nothing | the failure; the old output is untouched | 1 |
+| Removing the old output or a leftover fails after the new output is in place | as for success | a warning naming what was left; a later run removes it | 0 |
 
 Warnings, `Adding:` lines and the `-v` summary go to standard error. Both CLIs
 print the same strings.
@@ -207,8 +209,9 @@ a single file at O, a set in D, or both, so creation replaces all of it.
 **What may be removed.** A file in D is aiar output for this `-o` only if line
 2 is a valid set line (see "Part header") and its `aiar part … of <name>` line
 names O's basename. D is removed only when every entry in it is such a file.
-A file at O is removed or replaced only if it is an aiar archive (it has a
-`SEPARATOR` definition). If D holds anything else, or a subdirectory, or the
+A file at O, or a single-file leftover `O.old-<u>` or `O.new-<u>`, is aiar
+output only if it is an aiar archive (it has a `SEPARATOR` definition), and is
+removed or replaced only then. If D holds anything else, or a subdirectory, or the
 file at O is not an aiar archive while it would be removed, creation fails
 before changing anything and lists the blocking entries (status 1).
 
@@ -235,21 +238,28 @@ removes the `.new-<id>` entry.
 | O | set | rename O to `O.old-<id>`; rename `D.new-<id>` to D |
 | D | one file | rename D to `D.old-<id>`; rename `O.new-<id>` to O |
 | O | one file | rename `O.new-<id>` over O |
+| both O and D | set | rename D to `D.old-<id>`; rename O to `O.old-<id>`; rename `D.new-<id>` to D |
+| both O and D | one file | rename D to `D.old-<id>`; rename `O.new-<id>` over O |
 | none | either | rename the `.new-<id>` entry into place |
 
-3. If the rename that moves the new output into place fails (on Windows, the
-   usual cause is a program holding a file open), rename the `.old-<id>` entry
-   back, remove the `.new-<id>` entry, report which program-held path failed
-   if known, and exit with status 1.
-4. Only after the new output is in place, remove `D.old-<id>` or `O.old-<id>`.
+3. If any rename fails (on Windows, the usual cause is a program holding a
+   file open), undo the renames already made in this run, in reverse order,
+   remove the `.new-<id>` entry, report the path that failed, and exit with
+   status 1. The old output is then exactly as it was. This covers a failure
+   of the first rename as well as of the one that moves the new output in.
+4. Only after the new output is in place, remove `D.old-<id>` and
+   `O.old-<id>`.
 5. Then remove leftovers from earlier runs that hold only aiar output for this
    `-o`. Leftovers holding anything else are reported and left alone.
+6. A failure in step 4 or 5 does not undo anything: the new output is in
+   place, so the run warns, names what was left, and exits with status 0. A
+   later run's step 5 removes it.
 
-After every step, and after any crash, at most one of O and D holds output,
-and a complete copy of the old or the new output exists under a canonical or
+After every step, and after any crash, a complete copy of the old or the new output exists under a canonical or
 `.old-` name: a crash after the first rename leaves the old output in
-`.old-<id>`, which the next run's recovery restores. A run never leaves old and
-new output side by side at O and D.
+`.old-<id>`, which the next run's recovery restores. A run that completes
+leaves only the new output at O or D, even when it started with both; it never
+leaves old and new output side by side.
 
 Names are a convention, not what holds a set together: an upload may rename a
 file (`release.aiar.03of10 (1).sh`). The extractor identifies parts by the set
@@ -272,10 +282,17 @@ forms:
 - The set identifier is a random canonical lower-case UUID chosen once per
   `create` run. Every part of one run carries the same one, and no other run
   does.
-- A file is a part only if its line 2 matches its format's form exactly. Text
-  further down, including an archived aiar part, is never read as a set line.
-  This one rule is used by discovery, by the single-archive test, and by
-  deletion. A single archive has no set line.
+- **Recognition.** Before line 2 is compared, three transport changes are
+  undone, as the extractors already tolerate them elsewhere: a UTF-8 BOM at
+  the start of line 1 is ignored, one trailing CR on line 2 is removed, and
+  `aiar extract` (but not the self-extractors) decodes UTF-16 input first, as
+  it does today. After that, a file is a part only if line 2 matches its
+  format's form exactly. A line 2 that starts with the format's set-line
+  prefix (`# aiar-set: ` or `// aiar-set: `) but does not otherwise match is
+  an error (status 1), never a single archive. Text further down, including an
+  archived aiar part, is never read as a set line. This one rule is used by
+  discovery, by the single-archive test, and by deletion. A single archive has
+  no set line.
 
 The lines after it say what the part holds, for a person or a model reading
 one part:
@@ -293,10 +310,16 @@ one part:
   its basename only. Groups and files are named by their path relative to the
   archive's base directory, the same paths the records use; a group whose root
   is at or above the base directory is named `.`. No absolute path or `..`
-  component is written. In every name, bytes below 0x20, DEL, U+0085, U+2028,
-  U+2029 and `%` itself are percent-encoded (`%0A`, `%E2%80%A8`, `%25`), so a
-  name can never end the comment and start a line of code in any of the four
-  extractors.
+  component is written. Encoding works on the name's bytes, as the records
+  store them (bytes in Rust, surrogate-escaped `str` in Python): every byte
+  below 0x20, the byte 0x7F, the byte `%` (0x25), every byte of 0x80 or above
+  that is not part of a valid UTF-8 sequence, and every byte of the UTF-8
+  sequences for U+0085, U+2028 and U+2029 is written as `%XX` with upper-case
+  hex (`%0A`, `%E2%80%A8`, `%25`, `%85`). Everything else is written as it is.
+  So a name can never end the comment and start a line of code in any of the
+  four extractors, and both CLIs write identical bytes. Wherever a header name
+  is compared (deletion compares the `of <name>` line with O's basename), the
+  comparison is between encoded forms.
 - **Their size is bounded.** The `aiar part` line uses the widest part number
   possible for the run (from the number of units). The `complete:`,
   `partial:` and `over limit:` lines together take at most 1024 bytes; a list
@@ -330,6 +353,11 @@ A **group** is the set of files from one repository:
 
 ## Packing
 
+0. **One file if it fits.** First measure the single-file output: the
+   format's header variant with no set line and no descriptive lines, plus
+   every record. If that is at most the limit, or the limit is off, write one
+   file (requirement 5). Only otherwise pack into a set as below, so the
+   reserve in step 1 never turns a fitting archive into a set.
 1. **Measure exactly.** Render every file's record (separator line plus body,
    with the format's comment prefix, encoded as written) and take its byte
    length. Choose the set's header variant (see "Templates") and take its
@@ -379,7 +407,8 @@ file with no set line is a single archive and extracts as today.
    `__filename` or `$PSCommandPath`, or of the path given to `aiar extract`).
    It skips symbolic links, anything that is not a regular file, and
    unreadable files, and reads at most the first 4096 bytes of each of the
-   rest, checking line 2 for a set line in the same format. Today's bash
+   rest, checking line 2 for a set line in the same format, after the
+   normalisation in "Part header". Today's bash
    extractor already reads its own data from `$0`.
 2. **Check the set.** Every part number from 1 to M must be present, and every
    part must give the same M. Problems are reported together, before anything
@@ -402,11 +431,16 @@ file with no set line is a single archive and extracts as today.
 | none, set complete | extract every part | 0 |
 | none, part missing or conflicting | write nothing, report | 1 |
 | `--partial`, set complete | as with no option | 0 |
-| `--partial`, parts missing | report, extract the parts present, list groups that reach into a missing part as incomplete | 2 |
+| `--partial`, parts missing | report, extract the parts present, list groups that reach into a missing part as incomplete | 3 |
 | `--partial`, conflicting duplicate | write nothing, report | 1 |
 | `--this-part` | extract only the file run; no discovery | 0 |
-| `--this-part` with `--partial` | usage error | 1 |
+| `--this-part` with `--partial` | usage error | 2 |
+| an unknown argument (self-extractors) | usage message; nothing written | 2 |
+| `--help` (self-extractors) | usage message | 0 |
 | `-t` (`aiar extract` only) | write nothing; report parts found, missing, other sets, and each part's files | 0, or 1 if the set is incomplete |
+
+Status 2 is a usage error everywhere, as for `create` and argparse. Today's
+self-extractors ignore their arguments; 0.3 ones reject unknown ones.
 
 Options that exist today (`--include`, `--exclude`, `-C`, `-v` on
 `aiar extract`) apply to the records of every part alike. `-C` sets where
@@ -455,8 +489,9 @@ Creation:
 - Everything fits: one file at `-o`, no set line, byte-identical to the archive
   made with `--max-size unlimited`, apart from the separator, in all five
   formats.
-- `--max-size 0`, `0k` and `unlimited` write one file however large; the
-  default splits above 524288 bytes; `K`/`KiB`/`M`/`MiB`/`G`/`GiB`/`B` parse
+- `--max-size 0`, `0k` and `unlimited` write one file however large; under
+  the default, a tree whose single-file output is a few bytes under 524288 is
+  one file, and one a few bytes over is a set; `K`/`KiB`/`M`/`MiB`/`G`/`GiB`/`B` parse
   case-insensitively; `KB`, `1.5M`, `-1` and `x` are rejected with status 2.
 - No part exceeds the limit, measured on the files written, for each format and
   header variant, with and without binary files, including a limit that each
@@ -484,7 +519,9 @@ Creation:
   part 01 and binary in part 02 rebuilds fully when part 01 is run; likewise a
   Python set with latin-1 text in one part.
 - The same inputs and limit give the same parts and contents, apart from
-  identifiers; Python and Rust give identical sets (the parity test).
+  identifiers; Python and Rust give identical sets (the parity test),
+  including for a name containing a lone 0x85 byte and a `%`; re-creating to
+  that `-o` removes the old set.
 - Messages, streams and statuses match the "Messages and exit statuses" table,
   in both CLIs; `-v` prints the per-part summary to standard error.
 
@@ -505,6 +542,11 @@ Collection and replacement:
   set, set to file, file to file), then a next run that itself fails while
   writing: a complete old or new output always exists, and O and D never both
   hold output. On Windows, a part held open during the swap rolls back.
+- With old output at both O and D, re-running to a set and to one file ends
+  with only the new output, including under fault injection.
+- A failure of the first rename leaves the old output exactly as it was, with
+  status 1; a failure removing `.old-<id>` after the swap gives a warning and
+  status 0, and the next run removes the leftover.
 - Recovery restores a lone complete `.old-<uuid>`; a `D.old-keep` directory is
   never touched; leftovers holding other files are reported and kept.
 
@@ -519,6 +561,14 @@ which also cover bare sets):
   counted and ignored; a part of this set in another format is an error.
 - A single archive (bare and bash) whose content is a parts directory extracts
   as itself, both beside the original parts and elsewhere.
+- Every part of a three-part set converted to CRLF, in each format, and with a
+  UTF-8 BOM added: running any part through each row finds all three parts and
+  extracts the full tree with status 0. A UTF-16 sibling is found by
+  `aiar extract` and reported as unreadable by the self-extractors, never as
+  missing.
+- A line 2 that starts with the set-line prefix but is malformed exits 1 and
+  writes nothing.
+- Unknown arguments to a self-extractor exit 2; `--help` exits 0.
 - A part 02 whose extractor code is replaced by a marker command still yields
   its records, and the marker never runs.
 - A 1 GiB file with no newlines, a FIFO and a symbolic link beside a set do not
