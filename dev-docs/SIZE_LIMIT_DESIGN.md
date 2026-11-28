@@ -8,9 +8,10 @@ at `cde666d` on `main`. Revised after the round-1 and round-2 reviews; see
 Status: **accepted at aiar `d5f25cb` after
 [SIZE_LIMIT_DESIGN-ReviewSafety-3.md](SIZE_LIMIT_DESIGN-ReviewSafety-3.md) and
 [SIZE_LIMIT_DESIGN-ReviewConsistency-3.md](SIZE_LIMIT_DESIGN-ReviewConsistency-3.md)
-reported GO; this accepts the design only.** Three P3 findings from the
-Consistency review (N3-P3-1 to N3-P3-3) are open and are to be fixed when the
-implementation plan is brought into line with this design.
+reported GO; this accepts the design only.** The three P3 findings from that
+Consistency review (N3-P3-1 to N3-P3-3) were fixed afterwards, on 29 November
+2026, together with the alignment of the implementation plan: UTF-16 and
+malformed siblings in discovery, a one-part packing result, and `-h`.
 
 ## Implementations
 
@@ -296,7 +297,10 @@ forms:
   it does today. After that, a file is a part only if line 2 matches its
   format's form exactly. A line 2 that starts with the format's set-line
   prefix (`# aiar-set: ` or `// aiar-set: `) but does not otherwise match is
-  an error (status 1), never a single archive. Text further down, including an
+  never a single archive: in the file being run, or given to `aiar extract`,
+  it is an error (status 1); in another file found by discovery it is reported
+  and that file is ignored (see "Extraction"); in deletion that file is not
+  aiar output. Text further down, including an
   archived aiar part, is never read as a set line. This one rule is used by
   discovery, by the single-archive test, and by deletion. A single archive has
   no set line.
@@ -378,6 +382,11 @@ A **group** is the set of files from one repository:
 3. **Place units, first fit, in path order.** Take units in sorted path order
    and put each into the first part with room. An over-limit file's unit
    always opens a new part, and nothing else is added to that part.
+4. **One part is one file.** If packing gives a single part, which happens
+   only when the input is one file over the limit, the output is written as in
+   step 0: one file at `-o`, or to standard output, with no set line and no
+   descriptive lines, and with the over-limit warning. A set always has at
+   least two parts.
 
 First fit does not keep the pieces of a split repository in consecutive
 parts. The header lines say where the other pieces are, and nothing in
@@ -416,7 +425,17 @@ file with no set line is a single archive and extracts as today.
    unreadable files, and reads at most the first 4096 bytes of each of the
    rest, checking line 2 for a set line in the same format, after the
    normalisation in "Part header". Today's bash
-   extractor already reads its own data from `$0`.
+   extractor already reads its own data from `$0`. Two kinds of candidate are
+   reported by name and then ignored:
+   - one whose line 2 has the set-line prefix but is malformed
+     (`<name>: malformed set line, ignored`);
+   - in the self-extractors, one whose first bytes are a UTF-16 BOM (`FF FE`
+     or `FE FF`), which they do not decode
+     (`<name>: UTF-16, re-save as UTF-8 or use aiar extract`). `aiar extract`
+     decodes it and treats it like any other candidate.
+
+   If an ignored file was a part of this set, that part is then missing and
+   step 2 reports it too, so the note explains the missing part.
 2. **Check the set.** Every part number from 1 to M must be present, and every
    part must give the same M. Problems are reported together, before anything
    is written:
@@ -443,7 +462,7 @@ file with no set line is a single archive and extracts as today.
 | `--this-part` | extract only the file run; no discovery | 0 |
 | `--this-part` with `--partial` | usage error | 2 |
 | an unknown argument (self-extractors) | usage message; nothing written | 2 |
-| `--help` (self-extractors) | usage message | 0 |
+| `--help` or `-h` (self-extractors) | usage message; nothing written, no discovery | 0 |
 | `-t` (`aiar extract` only) | write nothing; report parts found, missing, other sets, and each part's files | 0, or 1 if the set is incomplete |
 
 Status 2 is a usage error everywhere, as for `create` and argparse. Today's
@@ -456,10 +475,8 @@ files are written; discovery still looks in the part's own directory.
 Running a second part of a set already extracted finds the same set and skips
 every existing file, so it changes nothing.
 
-**Node.js (open decision).** Whether the Node.js extractor gets multi-part
-support is still to be decided. If it does not, a Node.js result needing more
-than one part is a creation error (status 1) naming `--max-size unlimited` and
-the other formats, and single Node.js archives are unchanged.
+**Node.js.** The Node.js extractor supports multi-part extraction like the
+other three self-extractors (decided 29 November 2026).
 
 ### Bash 3.2
 
@@ -509,8 +526,8 @@ Creation:
 - A text file and a binary file each over the limit get a part of their own,
   nothing else is placed in those parts, the warning and the "over limit"
   header line name them, and they rebuild exactly.
-- A single-part archive over the limit only because of one large file goes to
-  standard output with the warning; standard output fails with status 1 when
+- A single-part archive over the limit only because of one large file is one
+  file at `-o` with no set line, or goes to standard output, with the warning; standard output fails with status 1 when
   several parts are needed, under the default limit as well as an explicit
   one, and succeeds with `--max-size unlimited`.
 - A limit below header plus the smallest record still succeeds: one file per
@@ -571,11 +588,13 @@ which also cover bare sets):
 - Every part of a three-part set converted to CRLF, in each format, and with a
   UTF-8 BOM added: running any part through each row finds all three parts and
   extracts the full tree with status 0. A UTF-16 sibling is found by
-  `aiar extract` and reported as unreadable by the self-extractors, never as
-  missing.
+  `aiar extract`; each self-extractor names it with the UTF-16 note, reports
+  its part as missing and exits 1, writing nothing.
 - A line 2 that starts with the set-line prefix but is malformed exits 1 and
-  writes nothing.
-- Unknown arguments to a self-extractor exit 2; `--help` exits 0.
+  writes nothing when it is the part run; in a sibling it is noted and
+  ignored, and a complete set beside it still extracts with status 0.
+- Unknown arguments to a self-extractor exit 2; `--help` and `-h` exit 0 and
+  write nothing.
 - A part 02 whose extractor code is replaced by a marker command still yields
   its records, and the marker never runs.
 - A 1 GiB file with no newlines, a FIFO and a symbolic link beside a set do not
