@@ -120,7 +120,8 @@ repositories inside it), files outside any repository, and two operands.
 
 Tests: no part over the limit; a group that fits is never split; split groups
 break only at directories; deterministic output; the GyldanDB measurement
-(39 parts at 100 KiB) reproduced from the recorded size list in
+(9 parts at the 512 KiB default, 39 at 100 KiB) reproduced from the
+recorded size list in
 `tests/fixtures/gyldan-release-sizes.json`.
 
 ### Step 1.5: naming (~120 LOC)
@@ -142,7 +143,8 @@ fixtures.
 Expose exact record and header byte lengths from `archive.rs` with no change
 to its output. Add `grouping.rs` (using `collect::find_git_root`) and
 `packing.rs`, matching 1.2 to 1.4. Tests: the GyldanDB fixture packs to the
-same 39 parts with the same contents as Python's.
+same parts (9 at the default, 39 at 100 KiB) with the same contents as
+Python's.
 
 ## Phase 2: writing sets
 
@@ -182,7 +184,7 @@ open.
 
 ### Step 2.3: command line (~200 LOC)
 
-- `--max-size` (default 100 KiB) and `--oversize {alone,error}`. `split` is
+- `--max-size` (default 512 KiB) and `--oversize {alone,error}`. `split` is
   listed in help as coming in a later version only if Phase 4 is not in the
   same release.
 - The standard output rule, with an error message that names
@@ -191,7 +193,7 @@ open.
 - The `-v` summary, one line per part.
 
 CLI tests for these, and an updated test for any existing test that made an
-archive over 100 KiB (it now needs `--max-size unlimited` or expects a set).
+archive over 512 KiB (it now needs `--max-size unlimited` or expects a set).
 
 ### Step R2.1: Rust set lines and part headers (~150 LOC)
 
@@ -323,7 +325,7 @@ minor release when one is asked for.
 
 `README.md`:
 
-- the size limit and its 100 KiB default, and `--max-size unlimited`;
+- the size limit and its 512 KiB default, and `--max-size unlimited`;
 - part names and the parts directory;
 - whole-set extraction, `--this-part`, `--partial` and missing-part reports;
 - replacement of earlier output;
@@ -337,7 +339,7 @@ CLIs' `create --help` and the extractor usage text to match.
 ### Step 5.2: release preparation (small)
 
 - Release notes stating the change of default for both lines: archives over
-  100 KiB now come out as a set, and standard output needs
+  512 KiB now come out as a set, and standard output needs
   `--max-size unlimited` for them.
 - Python package 0.3.0 and Rust CLI 0.2.0 (both minor). Check with
   `gearu plan --bump minor` and
@@ -349,10 +351,10 @@ CLIs' `create --help` and the extractor usage text to match.
 | After | Gate |
 |---|---|
 | Each step | Its own tests, the existing suite and `cargo test` pass. |
-| Phase 1 | Step 1.2's byte-identity check on all five languages; templates regenerate unchanged; both implementations pack the GyldanDB fixture into the same 39 parts. |
+| Phase 1 | Step 1.2's byte-identity check on all five languages; templates regenerate unchanged; both implementations pack the GyldanDB fixture into the same parts, at the default (9) and at 100 KiB (39). |
 | Phase 2 | A real multi-part set of the GyldanDB release sources, made by each CLI, is identical apart from identifiers, and each part extracts on its own. |
 | Phase 3 | The conformance suite passes on all seven rows, on macOS and on Windows; running any single GyldanDB part rebuilds the full tree. |
-| Phase 4 | The GyldanDB set at 100 KiB, with `database.h` chunked, rebuilds byte-identically from any part, with each extractor. |
+| Phase 4 | The GyldanDB set made with `--max-size 100KiB`, so that `database.h` (227 KiB) is chunked, rebuilds byte-identically from any part, with each extractor. |
 | Phase 5 | Both `gearu plan --bump minor` checks report no problems. |
 
 ## Parallel work

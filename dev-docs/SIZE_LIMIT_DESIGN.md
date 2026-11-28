@@ -25,7 +25,8 @@ sizes by hand.
 From the request:
 
 1. A command-line limit on the size of each archive file, defaulting to
-   100 KiB; `0` or `unlimited` means one file with no limit.
+   512 KiB (first requested as 100 KiB, revised 28 November 2026); `0` or
+   `unlimited` means one file with no limit.
 2. Files from the same repository stay together in one archive.
 3. One archive may hold several repositories.
 
@@ -50,7 +51,9 @@ Measured on the 402 files above, with the bash extractor's 2.3 KiB header:
 | 512 KiB | 9 | 1 | 0 |
 | 1 MiB | 4 | 0 | 0 |
 
-So requirement 2 cannot always hold at 100 KiB: a repository bigger than the
+At the 512 KiB default this set needs 9 parts, splits one repository and no
+files. Smaller limits split more: at 100 KiB, 10 repositories and
+`database.h`. So requirement 2 cannot always hold: a repository bigger than the
 limit must be split, and so must a file bigger than the limit. The design
 states what it guarantees instead: **a repository that fits in one part is never
 split**, and one that does not fit is split along directory boundaries.
@@ -62,7 +65,7 @@ aiar create -o NAME [--max-size SIZE] [--oversize {split,alone,error}] PATHS...
 ```
 
 - `--max-size SIZE` sets the largest size in bytes of each output file,
-  extractor included. **The default is 100 KiB (102400 bytes) and always
+  extractor included. **The default is 512 KiB (524288 bytes) and always
   applies.** SIZE accepts a plain byte count or a suffix: `k`/`Ki`/`KiB`
   (1024), `M`/`Mi`/`MiB`, `KB` (1000), `MB`. `0` or `unlimited` means no limit:
   one file, as aiar 0.2 writes.
@@ -75,10 +78,12 @@ aiar create -o NAME [--max-size SIZE] [--oversize {split,alone,error}] PATHS...
   limit is an error, because several files cannot go to one stream. The message
   names `--max-size unlimited`.
 
-Decided 28 November 2026: the limit defaults to 100 KiB and applies whenever
-it is not turned off; `0` or `unlimited` gives one file.
+Decided 28 November 2026: the limit applies whenever it is not turned off;
+`0` or `unlimited` gives one file. The default was first set at 100 KiB and
+revised the same day to 512 KiB, which keeps most single-repository archives
+in one part and still splits a whole-workspace archive into a few.
 
-Consequence for existing use: a command that makes an archive over 100 KiB now
+Consequence for existing use: a command that makes an archive over 512 KiB now
 writes several part files instead of one, and the same archive written to
 standard output fails until `--max-size unlimited` is added. This is a visible
 change of default, so the release notes must say so and the release should be
@@ -195,7 +200,7 @@ The lines after it say what the part holds, for a person or a model reading
 one part:
 
 ```text
-# aiar part 03 of 10 of release.aiar.sh.txt, limit 102400 bytes #
+# aiar part 03 of 10 of release.aiar.sh.txt, limit 524288 bytes #
 # complete: gyldan-catalog gyldan-journal #
 # partial: gyldan-engine/include/gyldan/engine (also in parts 04-06) #
 ```
@@ -229,8 +234,8 @@ A **group** is the set of files from one repository:
    and put each into the first part with room. A part's header is the bash
    header with the binary supplement if any unit in it is binary.
 
-First fit reached the lower bound (39 parts) on the measured data, where
-filling one part at a time ("next fit") needed 46. It does not keep the pieces
+At 100 KiB, first fit reached the lower bound (39 parts) on the measured data,
+where filling one part at a time ("next fit") needed 46. It does not keep the pieces
 of a split repository in consecutive parts. The header lines above say where
 the other pieces are, and nothing in extraction depends on part order except
 chunked files.
@@ -319,7 +324,7 @@ files, and the groups complete or partial in it.
 - Everything fits: the output is byte-identical to the archive made with
   `--max-size unlimited`, apart from the separator.
 - `--max-size 0` and `--max-size unlimited` write one file however large; the
-  default splits above 102400 bytes; size suffixes parse as specified and
+  default splits above 524288 bytes; size suffixes parse as specified and
   malformed sizes are rejected.
 - No part exceeds the limit, measured on the files written, for each language,
   with and without binary files.
