@@ -15,7 +15,7 @@ Written against aiar 0.2.0 (`cab0986`) plus the Rust port (`dd81e75`,
 - **Reference only:** Gearu (release tooling), the release workflows
   (`publish.yml`, `rust-release.yml`, `dist-workspace.toml`), and the
   GyldanDB workspace, whose release sources are the measurement case.
-- **Not in scope:** making a release on either line. Phase 5 prepares both;
+- **Not in scope:** making a release on either line. Phase 4 prepares both;
   tagging and publishing follow `RELEASE.md` and happen only when asked for.
 
 ## Before starting
@@ -32,7 +32,8 @@ Written against aiar 0.2.0 (`cab0986`) plus the Rust port (`dd81e75`,
   Python extractor template runs the generator and commits the regenerated files
   in the same commit, or the parity test fails.
 - **Language floors.** Python code must run on 3.9 (no `match`, no runtime
-  `X | Y` unions). Rust code must build on the declared `rust-version`, 1.74.
+  `X | Y` unions). Rust code must build on the declared `rust-version`, 1.74. The bash
+  extractor must run on bash 3.2 (see the design's "Bash 3.2").
 - **Platform-conditional Rust** in new or changed code uses `cfg_if::cfg_if!`
   blocks or platform modules, never `#[cfg(...)]` on an individual item or
   import (standing rule; see "Findings outside scope" for the existing uses).
@@ -108,20 +109,20 @@ repositories inside it), files outside any repository, and two operands.
 
 - `make_units(group, sizes, capacity)`: a group that fits is one unit;
   otherwise split by directory level, recursively, down to single files.
-- `pack(units, header_size, limit, oversize) -> Plan`: first fit in sorted
-  path order. A part's header size depends on whether the part holds a binary
-  file. Fail with the smallest workable limit when the limit is below header
-  plus smallest record.
-- In this step a file larger than the limit follows `--oversize alone` or
-  `error`. `split` arrives in Phase 4. Until then `pack` rejects it with a
-  clear "not yet supported" error.
+- `pack(units, header_size, limit) -> Plan`: first fit in sorted path order.
+  A part's header size depends on whether the part holds a binary file. A file
+  larger than the limit is a unit of its own that opens a new part and shares
+  it with nothing; `Plan` marks that part as over the limit. Nothing is
+  rejected for size, including a limit below header plus smallest record.
 - `Plan` records, for each part, its units, size, and which groups are complete
   or partial in it, with the other parts each partial group is in.
 
-Tests: no part over the limit; a group that fits is never split; split groups
+Tests: no part over the limit except single-file over-limit parts; an
+over-limit file alone in its part; a group that fits is never split; split groups
 break only at directories; deterministic output; the GyldanDB measurement
-(9 parts at the 512 KiB default, 39 at 100 KiB) reproduced from the
-recorded size list in
+(9 parts at the 512 KiB default; at 100 KiB the count is re-measured with
+`database.h` in a part of its own, since the recorded 39 assumed chunking)
+reproduced from the recorded size list in
 `tests/fixtures/gyldan-release-sizes.json`.
 
 ### Step 1.5: naming (~120 LOC)
@@ -143,7 +144,7 @@ fixtures.
 Expose exact record and header byte lengths from `archive.rs` with no change
 to its output. Add `grouping.rs` (using `collect::find_git_root`) and
 `packing.rs`, matching 1.2 to 1.4. Tests: the GyldanDB fixture packs to the
-same parts (9 at the default, 39 at 100 KiB) with the same contents as
+same parts, at the default and at 100 KiB, with the same contents as
 Python's.
 
 ## Phase 2: writing sets
@@ -152,7 +153,8 @@ Milestone: `aiar create`, in both implementations, writes size-limited sets
 with set lines, into a parts directory, replacing earlier output safely. The
 two produce identical sets. Each part extracts on its own with today's
 extractors (each part is a valid archive). Whole-set extraction comes in
-Phase 3. Over-limit files work with `--oversize alone` or `error`.
+Phase 3. A file over the limit is written whole in a part of its own, with a
+warning.
 
 Steps 2.1 and 2.2 can run in parallel. Step 2.3 needs both. Each R step needs
 its Python step.
@@ -184,11 +186,10 @@ open.
 
 ### Step 2.3: command line (~200 LOC)
 
-- `--max-size` (default 512 KiB) and `--oversize {alone,error}`. `split` is
-  listed in help as coming in a later version only if Phase 4 is not in the
-  same release.
-- The standard output rule, with an error message that names
-  `--max-size unlimited`.
+- `--max-size` (default 512 KiB). There is no `--oversize` option.
+- The standard output rule (an error only when more than one part is needed),
+  with a message that names `--max-size unlimited`.
+- The over-limit warning on standard error: file, size and part.
 - Wire `create` to plan with Phase 1 and write with Step 2.2.
 - The `-v` summary, one line per part.
 
@@ -250,6 +251,12 @@ templates, so they commit those files one after another, not at the same time.
 - Extraction in part order by running the existing data loop over each part
   file.
 - Every added line keeps the ` #` ending the template uses to guard against CRLF.
+- Bash 3.2 only, per the design: no associative arrays, `mapfile` or bash 4+
+  expansions, no `set -u` on possibly empty arrays, and only tool options that
+  BSD and GNU both accept.
+- The bash row runs under `/bin/bash` on macOS, not the first `bash` on the
+  `PATH`. Where Docker is available, a test also runs it in the official
+  `bash:3.2` image.
 
 Regenerate the Rust templates. Enable the bash row of the conformance suite.
 
@@ -272,56 +279,12 @@ Set discovery and checking in `sets.rs`, and whole-set extraction,
 `--this-part`, `--partial` and `-t` in `extract.rs` and `main.rs`, matching 3.1.
 Enable the Rust row of the conformance suite.
 
-## Phase 4: files larger than the limit
-
-Milestone: `--oversize split` works in both CLIs and becomes the default. A
-file of any size is carried in chunks over consecutive parts and rebuilt
-exactly by every extractor.
-
-Step 4.1 comes first, and R4.1 follows it. Steps 4.2 to 4.6 and R4.2 each touch
-one extractor and are independent. Steps 4.3 to 4.6 regenerate the Rust
-templates, so they commit those files one after another.
-
-### Step 4.1: chunk writing and packing (~250 LOC)
-
-- `aiar/records.py`: chunking at line-feed boundaries for text, falling back to
-  binary when one line is too long for a part; binary chunks on multiples of
-  3 bytes; `a:OFFSET:path` records.
-- `aiar/packing.py`: reserve consecutive parts for a chunked file, and record
-  chunked files in `Plan` and in the part header's partial lines.
-- `--oversize split` enabled and made the default.
-
-Tests: the chunks of a text file and of a binary file concatenate to the
-original bytes; no part over the limit.
-
-### Step 4.2: `a:` in `aiar extract` (~120 LOC)
-
-Offset check, and skipping a file's `a:` chunks when its first chunk was
-skipped because the file existed. Add chunked fixtures to the conformance
-suite: in-order rebuild, a skipped or repeated part failing the offset check,
-`--this-part` on a middle part, and a re-run after full extraction changing
-nothing.
-
-### Steps 4.3 to 4.6: `a:` in each self-extractor (~100 LOC each)
-
-Bash (4.3), Python (4.4), Node.js (4.5) and PowerShell (4.6), each regenerating
-the Rust templates and enabling its row for the chunked fixtures.
-
-### Step R4.1: Rust chunk writing and packing (~250 LOC)
-
-Matching 4.1, with `--oversize split` the default. Extend the parity test to a
-set with a chunked text file and a chunked binary file.
-
-### Step R4.2: `a:` in Rust `aiar extract` (~120 LOC)
-
-Matching 4.2. Enable the Rust row for the chunked fixtures.
-
-## Phase 5: documentation and release preparation
+## Phase 4: documentation and release preparation
 
 Milestone: the feature is documented and both release lines are ready for a
 minor release when one is asked for.
 
-### Step 5.1: documentation (~220 lines of text)
+### Step 4.1: documentation (~220 lines of text)
 
 `README.md`:
 
@@ -329,19 +292,20 @@ minor release when one is asked for.
 - part names and the parts directory;
 - whole-set extraction, `--this-part`, `--partial` and missing-part reports;
 - replacement of earlier output;
-- `--oversize`;
+- best-effort limits: a file over the limit gets an aiar file of its own;
 - a note for language models in the archive header text, saying an archive may
   be one part of several and how to tell from the set line.
 
 `rust/README.md`: that the Rust CLI supports the same options. Update both
 CLIs' `create --help` and the extractor usage text to match.
 
-### Step 5.2: release preparation (small)
+### Step 4.2: release preparation (small)
 
 - Release notes stating the change of default for both lines: archives over
   512 KiB now come out as a set, and standard output needs
   `--max-size unlimited` for them.
-- Python package 0.3.0 and Rust CLI 0.2.0 (both minor). Check with
+- Python package 0.2.0 to 0.3.0 (decided) and Rust CLI 0.1.0 to 0.2.0 (both
+  minor; no backward-compatibility guarantee). Check with
   `gearu plan --bump minor` and
   `gearu plan --config rust/gearu.toml --bump minor`, which are read-only.
 - No tag, GitHub Release or publication without an explicit request.
@@ -351,11 +315,10 @@ CLIs' `create --help` and the extractor usage text to match.
 | After | Gate |
 |---|---|
 | Each step | Its own tests, the existing suite and `cargo test` pass. |
-| Phase 1 | Step 1.2's byte-identity check on all five languages; templates regenerate unchanged; both implementations pack the GyldanDB fixture into the same parts, at the default (9) and at 100 KiB (39). |
+| Phase 1 | Step 1.2's byte-identity check on all five languages; templates regenerate unchanged; both implementations pack the GyldanDB fixture into the same parts, at the default (9) and at 100 KiB. |
 | Phase 2 | A real multi-part set of the GyldanDB release sources, made by each CLI, is identical apart from identifiers, and each part extracts on its own. |
-| Phase 3 | The conformance suite passes on all seven rows, on macOS and on Windows; running any single GyldanDB part rebuilds the full tree. |
-| Phase 4 | The GyldanDB set made with `--max-size 100KiB`, so that `database.h` (227 KiB) is chunked, rebuilds byte-identically from any part, with each extractor. |
-| Phase 5 | Both `gearu plan --bump minor` checks report no problems. |
+| Phase 3 | The conformance suite passes on all seven rows, on macOS and on Windows; running any single GyldanDB part rebuilds the full tree, both at the default and with `--max-size 100KiB` (where `database.h` is alone in an over-limit part). |
+| Phase 4 | Both `gearu plan --bump minor` checks report no problems. |
 
 ## Parallel work
 
@@ -367,21 +330,16 @@ CLIs' `create --help` and the extractor usage text to match.
 | 2.1, 2.2 | `sets.py` and templates, `output.py` |
 | R2.2 with 2.3 | `output.rs` |
 | 3.2, 3.3, 3.4, 3.5, R3.1 | one extractor each (template regeneration committed in turn) |
-| 4.2 to 4.6, R4.1, R4.2 | one extractor each, or the Rust writer |
 
 Rust steps can lag their Python steps by a phase if needed, but a phase is not
 complete, and no release is prepared, until its Rust steps and parity tests
 pass.
 
-Phase 4 does not depend on Phase 3 beyond the conformance suite from 3.1. If
-3.1 is done, Step 4.1 can start alongside 3.2 to 3.5. The template steps of the
-two phases touch the same templates and should not run at the same time for
-the same extractor.
-
 ## Estimated size
 
-About 5,700 lines across 29 steps: roughly 3,500 Python, 1,940 Rust and 220 of
-documentation. The largest single step is R1.2 (~400 lines).
+About 4,600 lines across 21 steps: roughly 2,800 Python, 1,600 Rust and 220
+of documentation. Dropping chunking (formerly Phase 4, decided 28 November
+2026) removed about 1,140. The largest single step is R1.2 (~400 lines).
 
 ## Findings outside scope
 

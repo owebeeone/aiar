@@ -44,24 +44,30 @@ Derived:
 
 Measured on the 402 files above, with the bash extractor's 2.3 KiB header:
 
-| Limit | Parts | Repositories split across parts | Files split |
+| Limit | Parts | Repositories split across parts | Files over the limit |
 |---|---|---|---|
 | 100 KiB | 39 (lower bound 39) | 10 of 25 | 1 (`database.h`, 227 KiB) |
 | 256 KiB | 18 | 4 | 0 |
 | 512 KiB | 9 | 1 | 0 |
 | 1 MiB | 4 | 0 | 0 |
 
-At the 512 KiB default this set needs 9 parts, splits one repository and no
-files. Smaller limits split more: at 100 KiB, 10 repositories and
-`database.h`. So requirement 2 cannot always hold: a repository bigger than the
-limit must be split, and so must a file bigger than the limit. The design
-states what it guarantees instead: **a repository that fits in one part is never
-split**, and one that does not fit is split along directory boundaries.
+At the 512 KiB default this set needs 9 parts, splits one repository, and no
+file is over the limit. Smaller limits split more: at 100 KiB, 10 repositories,
+and `database.h` is over the limit. (The 100 KiB part counts were measured
+with `database.h` chunked; under the rule below it takes a part of its own, so
+the count may differ by one.) So requirement 2 cannot always hold: a
+repository bigger than the limit must be split. The design states what it
+guarantees instead: **a repository that fits in one part is never split**, and
+one that does not fit is split along directory boundaries.
+
+**A file is never split, and never rejected for its size.** A file bigger
+than the limit is written whole, in an aiar file (part) of its own that
+exceeds the limit. The limit is best effort (decided 28 November 2026).
 
 ## Command line
 
 ```text
-aiar create -o NAME [--max-size SIZE] [--oversize {split,alone,error}] PATHS...
+aiar create -o NAME [--max-size SIZE] PATHS...
 ```
 
 - `--max-size SIZE` sets the largest size in bytes of each output file,
@@ -69,13 +75,14 @@ aiar create -o NAME [--max-size SIZE] [--oversize {split,alone,error}] PATHS...
   applies.** SIZE accepts a plain byte count or a suffix: `k`/`Ki`/`KiB`
   (1024), `M`/`Mi`/`MiB`, `KB` (1000), `MB`. `0` or `unlimited` means no limit:
   one file, as aiar 0.2 writes.
-- `--oversize` says what to do with a file that cannot fit in one part even on
-  its own:
-  - `split` (default): carry it in continuation chunks over consecutive parts.
-  - `alone`: give it a part of its own that exceeds the limit, and warn.
-  - `error`: fail before writing anything.
-- Splitting needs `-o`. Writing to standard output an archive that exceeds the
-  limit is an error, because several files cannot go to one stream. The message
+- A file that cannot fit in one part even on its own gets a part to itself,
+  larger than the limit. aiar warns on standard error, naming the file, its
+  size and the part, and the part header says so (see "Part header"). There
+  is no option to split such a file or to make it an error.
+- Splitting needs `-o`. Writing to standard output an archive that needs more than
+  one part is an error, because several files cannot go to one stream. A
+  single part that is over the limit only because it holds one large file
+  goes to standard output, with the warning. The message
   names `--max-size unlimited`.
 
 Decided 28 November 2026: the limit applies whenever it is not turned off;
@@ -86,8 +93,9 @@ in one part and still splits a whole-workspace archive into a few.
 Consequence for existing use: a command that makes an archive over 512 KiB now
 writes several part files instead of one, and the same archive written to
 standard output fails until `--max-size unlimited` is added. This is a visible
-change of default, so the release notes must say so and the release should be
-a minor version.
+change of default, so the release notes must say so. The release is a minor
+version: Python 0.2.0 to 0.3.0 (decided 28 November 2026). aiar does not
+guarantee backward compatibility, so no option restores the old default.
 
 ## Part names
 
@@ -229,51 +237,36 @@ A **group** is the set of files from one repository:
 2. **Make units.** A group that fits in one part (header included) is one unit.
    A group that does not fit is divided by its next directory level, and each
    piece is divided again until every piece fits or is a single file. A single
-   file that does not fit is handled as `--oversize` says.
+   file that does not fit is a unit of its own and gets a part of its own.
 3. **Place units, first fit, in path order.** Take units in sorted path order
-   and put each into the first part with room. A part's header is the bash
+   and put each into the first part with room. An over-limit file's unit
+   always opens a new part, and nothing else is added to that part. A part's header is the bash
    header with the binary supplement if any unit in it is binary.
 
 At 100 KiB, first fit reached the lower bound (39 parts) on the measured data,
 where filling one part at a time ("next fit") needed 46. It does not keep the pieces
 of a split repository in consecutive parts. The header lines above say where
-the other pieces are, and nothing in extraction depends on part order except
-chunked files.
+the other pieces are, and nothing in extraction depends on part order.
 
-If the limit is smaller than the header plus the smallest record, creation
-fails with a message stating the smallest workable limit.
+The limit is best effort: no file is rejected for its size. Even with a limit
+smaller than the header plus the smallest record, creation succeeds, with
+every file in a part of its own and a warning for each part over the limit.
 
-## Files larger than the limit (`--oversize split`)
+## Files larger than the limit
 
-A file that does not fit in a part of its own is written as a first chunk and
-one or more continuation chunks, in consecutive parts reserved for it.
+A file is the smallest unit and is never divided. One larger than the limit
+is written as an ordinary `t:` or `b:` record, alone in its part, so the record
+format and every extractor's record handling are unchanged. The part's header
+lines say why it is over the limit, here with `--max-size 100KiB`:
 
-Record format, extending `SEPARATOR` + `t:` / `b:` + path:
+```text
+# aiar part 05 of 40 of release.aiar.sh.txt, limit 102400 bytes #
+# over limit: gyldan-engine/include/gyldan/engine/database.h (232448 bytes, one file) #
+```
 
-- The first chunk is an ordinary `t:` or `b:` record. It creates or truncates
-  the file, as today.
-- Each later chunk is `a:OFFSET:path`. It appends to the file and carries the
-  byte offset at which it starts.
-
-Rules:
-
-- Text is chunked at line-feed boundaries, so every chunk ends with a line feed
-  and the existing "add a final newline" rule does not change the file. A text
-  file with a line too long for one part is chunked as binary.
-- Binary chunks are cut on multiples of 3 input bytes, so each chunk's base64
-  decodes on its own.
-- An extractor meeting an `a:` record checks that the file's current length
-  equals OFFSET, and fails with "extract parts N-M of PATH in order" if not.
-  That catches a missing, repeated or out-of-order part.
-- Today's extractors skip a file that already exists ("Skipping already
-  existing file"). An extractor that skipped a file's first chunk in this run
-  also skips that file's `a:` chunks, rather than failing the offset check on
-  the existing file. It tracks the skipped paths for the length of the run.
-
-All five extractors (bash, Python, Node.js, PowerShell, `aiar extract`) need
-the `a:` record type. An archive with no chunked file contains no `a:` record,
-so aiar 0.2 can still read it. An archive with one needs the version that adds
-this feature, which should therefore be a minor release.
+The `-v` summary and the warning name the same file. Anyone who needs every
+part under the limit raises `--max-size` or moves the file to an archive of its
+own.
 
 ## Extraction
 
@@ -303,16 +296,33 @@ same. A file with no set line is a single archive and extracts as today.
 Options, accepted by every self-extractor and by `aiar extract`:
 
 - `--this-part` extracts only the file run, and does not look for others. This
-  is how a single part was extracted before. A chunked file whose other chunks
-  are missing then fails the offset check.
+  is how a single part was extracted before.
 - `--partial` extracts the parts that are present, in order, after reporting
-  the missing ones, and exits with status 2. Groups and chunked files that
-  reach into a missing part are listed as incomplete.
+  the missing ones, and exits with status 2. Groups that reach into a missing
+  part are listed as incomplete.
 - `-t` (`aiar extract` only, as today) writes nothing. It reports the parts
   found, any that are missing, and the files each part would create.
 
 Running a second part of a set already extracted finds the same set and skips
 every existing file, so it changes nothing.
+
+### Bash 3.2
+
+The bash extractor must run on bash 3.2, the `/bin/bash` that macOS ships
+(decided 28 November 2026). Linux and Git for Windows ship 5.x, so code
+written for 3.2 runs everywhere. That rules out:
+
+- associative arrays (`declare -A`), `mapfile` and `readarray`;
+- `${v,,}` and `${v^^}`, `**` globstar, `coproc`, `|&` and `;&`;
+- namerefs (`declare -n`), `wait -n`, negative array indices and `${v@Q}`.
+
+Use indexed arrays, `while IFS= read -r` loops, `tr` and `printf %q` instead.
+Before bash 4.4, `set -u` treats an empty array as unbound, so either avoid
+`set -u` or expand arrays as `${a[@]+"${a[@]}"}`.
+
+The tools it calls differ too: BSD on macOS, GNU on Linux. Use only options
+both accept (for example `base64 --decode`, not `-d` or `-D`; no `stat` or
+`sed -i`), following the existing extractor's choices.
 
 ## Verbose output
 
@@ -327,16 +337,18 @@ files, and the groups complete or partial in it.
   default splits above 524288 bytes; size suffixes parse as specified and
   malformed sizes are rejected.
 - No part exceeds the limit, measured on the files written, for each language,
-  with and without binary files.
+  with and without binary files, except a part holding a single over-limit
+  file.
 - A group that fits is never split across parts.
 - An over-limit group splits only at directory boundaries.
-- Extracting all parts in any order rebuilds the input tree exactly, when no
-  file is chunked.
-- A chunked text file and a chunked binary file rebuild exactly when parts are
-  extracted in order, and fail with the "in order" error when a part is skipped
-  or repeated.
-- `--oversize alone` and `--oversize error` behave as specified.
-- A limit below the minimum fails with the stated message.
+- Extracting all parts in any order rebuilds the input tree exactly.
+- A text file and a binary file each over the limit get a part of their own,
+  nothing else is placed in those parts, the warning and the "over limit"
+  header line name them, and they rebuild exactly.
+- A single-part archive over the limit only because of one large file goes to
+  standard output with the warning.
+- A limit below header plus the smallest record still succeeds: one file per
+  part, each over-limit part warned about.
 - Standard output fails when splitting would be needed, under the default
   limit as well as an explicit one, and succeeds with `--max-size unlimited`.
 - Part names follow the naming table for each row, and every part's language
@@ -364,10 +376,12 @@ files, and the groups complete or partial in it.
 - Extracting from the parts directory writes relative to the current
   directory.
 - `--this-part` extracts only that part.
-- Running a second part after a full extraction changes nothing, including for
-  a chunked file.
+- Running a second part after a full extraction changes nothing.
 
 ## Not covered
+
+- Splitting a single file across parts. A file over the limit is written
+  whole in a part of its own.
 
 - A limit on the number of files per part, or on lines rather than bytes.
 - Compression. An archive's text is meant to be read as it is.
