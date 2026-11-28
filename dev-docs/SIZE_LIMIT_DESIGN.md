@@ -1,7 +1,8 @@
 # Design: size-limited archives (`aiar create --max-size`)
 
-28 November 2026. Design only. Written against aiar 0.2.0 (upstream `main`,
-`cab0986`).
+28 November 2026. Design only. Written against aiar 0.2.0 with the Rust port,
+at `cde666d` on `main`. Revised after the round-1 reviews; see
+[SIZE_LIMIT_DESIGN-RemPlan.md](SIZE_LIMIT_DESIGN-RemPlan.md).
 
 ## Implementations
 
@@ -11,6 +12,9 @@ Everything here applies to both. The two must produce identical sets for the
 same inputs and limit, apart from the random separator and set identifier, and
 each CLI's `aiar extract` must behave as specified below. The self-extractor
 templates are shared: the Rust copies are generated from the Python ones.
+
+There are five formats: four self-extractors (bash, Python, Node.js,
+PowerShell) and bare, which has no extractor and is read only by `aiar extract`.
 
 ## Problem
 
@@ -27,22 +31,27 @@ From the request:
 1. A command-line limit on the size of each archive file, defaulting to
    512 KiB (first requested as 100 KiB, revised 28 November 2026); `0` or
    `unlimited` means one file with no limit.
-2. Files from the same repository stay together in one archive.
+2. Files from the same repository stay together in one archive, preferably.
 3. One archive may hold several repositories.
 
 Derived:
 
 4. Running any one part extracts the whole set: its extractor finds the other
    parts beside it, and reports any that are missing before writing anything.
-   Each part still carries a complete extractor, so no separate tool is needed.
-5. When everything fits in one part, or the limit is off, the output is the
-   same as today's.
+   Each self-extracting part carries a complete extractor, so no separate tool
+   is needed.
+5. When everything fits in one part, or the limit is off, the output is one
+   file at `-o`, with no set line and no part tag, and its records are written
+   exactly as today. Its extractor is the 0.3 template (see "Templates").
 6. Output is deterministic for the same inputs and limit, apart from the random
-   separator.
+   separator and set identifier.
 
 ## What the GyldanDB release sources show
 
-Measured on the 402 files above, with the bash extractor's 2.3 KiB header:
+Measured on the 402 files above, with an earlier prototype bash header of
+about 2.3 KiB and, at 100 KiB, with `database.h` chunked. The figures are
+illustrative; the implementation plan re-measures them against the final
+headers and records them in a fixture.
 
 | Limit | Parts | Repositories split across parts | Files over the limit |
 |---|---|---|---|
@@ -51,14 +60,12 @@ Measured on the 402 files above, with the bash extractor's 2.3 KiB header:
 | 512 KiB | 9 | 1 | 0 |
 | 1 MiB | 4 | 0 | 0 |
 
-At the 512 KiB default this set needs 9 parts, splits one repository, and no
-file is over the limit. Smaller limits split more: at 100 KiB, 10 repositories,
-and `database.h` is over the limit. (The 100 KiB part counts were measured
-with `database.h` chunked; under the rule below it takes a part of its own, so
-the count may differ by one.) So requirement 2 cannot always hold: a
-repository bigger than the limit must be split. The design states what it
-guarantees instead: **a repository that fits in one part is never split**, and
-one that does not fit is split along directory boundaries.
+At the 512 KiB default this set needs about 9 parts and splits one
+repository, and no file is over the limit. Smaller limits split more. So
+requirement 2 cannot always hold: a repository bigger than the limit must be
+split. The design guarantees instead that **a repository that fits in one part
+is never split**, and one that does not fit is split along directory
+boundaries.
 
 **A file is never split, and never rejected for its size.** A file bigger
 than the limit is written whole, in an aiar file (part) of its own that
@@ -67,35 +74,71 @@ exceeds the limit. The limit is best effort (decided 28 November 2026).
 ## Command line
 
 ```text
-aiar create -o NAME [--max-size SIZE] PATHS...
+aiar create [-o NAME] [--max-size SIZE] [existing options] PATHS...
 ```
 
 - `--max-size SIZE` sets the largest size in bytes of each output file,
   extractor included. **The default is 512 KiB (524288 bytes) and always
-  applies.** SIZE accepts a plain byte count or a suffix: `k`/`Ki`/`KiB`
-  (1024), `M`/`Mi`/`MiB`, `KB` (1000), `MB`. `0` or `unlimited` means no limit:
-  one file, as aiar 0.2 writes.
+  applies.** SIZE is a whole number, optionally followed by a binary unit,
+  case-insensitive: `K`, `KiB` (1024), `M`, `MiB`, `G`, `GiB`, or `B`. So
+  `512k`, `512KiB` and `524288` are the same. Decimal units (`KB`, `MB`),
+  fractions and negative numbers are rejected, with a message that names the
+  accepted forms. Any value equal to zero, or `unlimited`, means no limit: one
+  file.
 - A file that cannot fit in one part even on its own gets a part to itself,
   larger than the limit. aiar warns on standard error, naming the file, its
   size and the part, and the part header says so (see "Part header"). There
   is no option to split such a file or to make it an error.
-- Splitting needs `-o`. Writing to standard output an archive that needs more than
-  one part is an error, because several files cannot go to one stream. A
-  single part that is over the limit only because it holds one large file
-  goes to standard output, with the warning. The message
-  names `--max-size unlimited`.
+- Without `-o` the archive goes to standard output, as today. That works only
+  when the result is one file. If it needs more than one part, creation fails
+  before writing anything, with a message that names `-o` and
+  `--max-size unlimited`. A single part that is over the limit only because it
+  holds one large file still goes to standard output, with the warning.
 
 Decided 28 November 2026: the limit applies whenever it is not turned off;
 `0` or `unlimited` gives one file. The default was first set at 100 KiB and
 revised the same day to 512 KiB, which keeps most single-repository archives
 in one part and still splits a whole-workspace archive into a few.
 
-Consequence for existing use: a command that makes an archive over 512 KiB now
-writes several part files instead of one, and the same archive written to
-standard output fails until `--max-size unlimited` is added. This is a visible
-change of default, so the release notes must say so. The release is a minor
-version: Python 0.2.0 to 0.3.0 (decided 28 November 2026). aiar does not
-guarantee backward compatibility, so no option restores the old default.
+### Consequence for existing use
+
+- A command that makes an archive over 512 KiB now writes a parts directory
+  instead of one file, and the same command writing to standard output fails
+  until `--max-size unlimited` is added. There is no setting that changes the
+  default; pass `--max-size unlimited` on each run that needs one file.
+- aiar 0.2's `aiar extract`, given one part, extracts that part only and
+  reports success. Recipients of a set need the parts' own extractors, or
+  `aiar extract` 0.3 or later. The release notes and README say so.
+- The release is a minor version: Python 0.2.0 to 0.3.0 (decided 28 November
+  2026). aiar does not guarantee backward compatibility.
+
+### Messages and exit statuses (`create`)
+
+| Situation | Standard output | Standard error | Status |
+|---|---|---|---|
+| One file written to `-o` | `aiar script created at '<-o>'` (as today) | warnings | 0 |
+| A set written | `aiar set created at '<parts directory>' (<M> parts)` | warnings | 0 |
+| Without `-o`, one file | the archive | warnings | 0 |
+| Without `-o`, several parts needed | nothing | the message above | 1 |
+| Malformed `--max-size`, or another usage error | nothing | usage message | 2 |
+| Replacement refused (see "Replacing earlier output") | nothing | the entries that block it | 1 |
+| Write or rename failure | nothing | the failure and what was left | 1 |
+
+Warnings, `Adding:` lines and the `-v` summary go to standard error. Both CLIs
+print the same strings.
+
+## Collection
+
+Collection works as today, with one extension. aiar 0.2 never archives the
+output file itself. 0.3 also never archives:
+
+- the parts directory derived from `-o` and everything in it;
+- any `<-o>.new-<uuid>` or `<-o>.old-<uuid>` file, and any
+  `<parts directory>.new-<uuid>` or `<parts directory>.old-<uuid>` directory,
+  where `<uuid>` is a canonical lower-case UUID.
+
+These are excluded whether or not they are about to be replaced, and in both
+CLIs, so a second run never archives the first run's output.
 
 ## Part names
 
@@ -109,100 +152,130 @@ zero-padded to the width of MM.
 | `release.aiar.sh.txt` | `release.aiar.01of10.sh.txt` … |
 | `release.aiar.py` | `release.aiar.01of10.py` … |
 | `release.sh` | `release.aiar.01of10.sh` … |
+| `release.sh.txt` | `release.aiar.01of10.sh.txt` … |
 | `release.aiar` (bare) | `release.01of10.aiar` … |
+| `notes.txt` | `notes.aiar.01of10.txt` … |
 | `release` | `release.aiar.01of10` … |
 
-The rule:
+The rule, applied to the `-o` basename:
 
 1. If the name has a `.aiar` component followed by more suffixes, the tag goes
    right after `.aiar`.
 2. If the last suffix is `.aiar` (bare format), the tag goes before it, so the
    name still ends in `.aiar`.
 3. Otherwise `.aiar.NNofMM` goes before the language suffix (`.sh`, `.py`,
-   `.js`, `.ps1` and the others `_detect_lang_from_extension` knows), or at the
-   end if there is none.
+   `.js`, `.ps1` and the others `_detect_lang_from_extension` knows) together
+   with any `.txt` that follows it; failing that, before a final `.txt`;
+   failing that, at the end.
 
-Every part still ends in its language suffix, so `_detect_lang_from_extension`,
-which reads only the last suffix, works unchanged. When everything fits in one
-part, the file is `-o` exactly, with no tag and no directory (requirement 5).
+Each part keeps the suffixes after the tag that `-o` has, so
+`_detect_lang_from_extension`, which reads only the last suffix, gives every
+part the same result it gives `-o` (a language, or none). When everything fits
+in one part, the file is `-o` exactly, with no tag and no directory
+(requirement 5).
 
 ### A directory for a set
 
 When there is more than one part, the parts go in a directory of their own,
-next to where `-o` points. The directory is named after `-o` with every suffix
-from `.aiar` on (or every language and `.txt` suffix, when there is no `.aiar`)
-replaced by `.aiar-parts`:
+next to where `-o` points, named after the whole `-o` basename plus `.parts`:
 
 ```text
 -o out/release.aiar.sh.txt
-out/release.aiar-parts/release.aiar.01of10.sh.txt
+out/release.aiar.sh.txt.parts/release.aiar.01of10.sh.txt
 ...
-out/release.aiar-parts/release.aiar.10of10.sh.txt
+out/release.aiar.sh.txt.parts/release.aiar.10of10.sh.txt
 ```
 
+- Different `-o` names always give different directories, so
+  `-o release.sh` and `-o release.ps1` can coexist, as their single files do
+  today.
 - The name is never the plain base name (`release/`), because that could be a
   directory being archived, such as a repository called `release`.
-- The directory holds only the parts. The extractor's search for the other parts
-  is then a scan of its own directory with no unrelated files in it.
+- The directory holds only the parts, so the extractor's search for the other
+  parts is a scan of a directory with no unrelated files in it.
 - Extraction still writes relative to the current directory, as today, not
-  relative to the parts directory. `bash out/release.aiar-parts/release.aiar.01of10.sh.txt`
-  run from the workspace root rebuilds the tree in the workspace root.
+  relative to the parts directory.
+  `bash out/release.aiar.sh.txt.parts/release.aiar.01of10.sh.txt` run from the
+  workspace root rebuilds the tree in the workspace root.
+
 ### Replacing earlier output for the same `-o`
 
 Writing to `-o` today overwrites whatever archive was there. With parts, the
-earlier output for the same `-o` may be a single file, a parts directory, or
-both, so creation replaces all of it:
+earlier output for the same `-o` (call it O, and its parts directory D) may be
+a single file at O, a set in D, or both, so creation replaces all of it.
 
-- **Earlier parts directory.** Every file in it that carries a set line is
-  removed, and the directory with them.
-- **Earlier single file at `-o`.** It is replaced, as today, or removed if the
-  new output is a parts directory.
-- **Anything else is never removed.** If the parts directory holds a file with
-  no set line, or a subdirectory, creation fails before writing, lists those
-  entries, and leaves everything as it was. The same applies if the file at
-  `-o` is not an aiar archive (it has no `SEPARATOR` line) and the new output
-  is a parts directory.
+**What may be removed.** A file in D is aiar output for this `-o` only if line
+2 is a valid set line (see "Part header") and its `aiar part … of <name>` line
+names O's basename. D is removed only when every entry in it is such a file.
+A file at O is removed or replaced only if it is an aiar archive (it has a
+`SEPARATOR` definition). If D holds anything else, or a subdirectory, or the
+file at O is not an aiar archive while it would be removed, creation fails
+before changing anything and lists the blocking entries (status 1).
 
-The swap is done so that a failure leaves either the old output or the new
-one, never a mixture:
+**Names used.** For this run's set identifier `<id>`: `D.new-<id>`,
+`D.old-<id>`, `O.new-<id>`, `O.old-<id>`. Leftovers from earlier runs are
+recognised only by an exact canonical-UUID suffix, so a user's `D.old-keep`
+is never touched.
 
-1. Write the new set into a fresh sibling directory,
-   `release.aiar-parts.new-<set id>/`.
-2. Rename the old parts directory to `release.aiar-parts.old-<set id>/`,
-   rename the new one to `release.aiar-parts/`, then remove the old one.
-3. If creation fails at step 1, remove the fresh directory and leave the old
-   output alone.
+**Start of run: recovery.**
 
-A crash between the renames leaves a `.new-` or `.old-` directory beside the
-parts directory. The next run for the same `-o` reports it and removes it if
-it holds only aiar parts.
+1. If neither O nor D exists and exactly one `O.old-<u>` or `D.old-<u>`
+   exists that is complete (for D: every part of one set present; for O: an
+   aiar archive), rename it back into place and report that it was restored.
+2. Anything else left over is noted and left alone until step 5 of the
+   transition below.
 
-When the new output is a single file (everything fits, or
-`--max-size unlimited`), an earlier parts directory for the same `-o` is
-removed by the same rules, so a stale set is never left beside the new
-archive.
+**Transition.** Each case first writes the new output under a `.new-<id>`
+name, so a failure while writing leaves the old output untouched and only
+removes the `.new-<id>` entry.
+
+| Old output | New output | Steps after writing the new output |
+|---|---|---|
+| D | set | rename D to `D.old-<id>`; rename `D.new-<id>` to D |
+| O | set | rename O to `O.old-<id>`; rename `D.new-<id>` to D |
+| D | one file | rename D to `D.old-<id>`; rename `O.new-<id>` to O |
+| O | one file | rename `O.new-<id>` over O |
+| none | either | rename the `.new-<id>` entry into place |
+
+3. If the rename that moves the new output into place fails (on Windows, the
+   usual cause is a program holding a file open), rename the `.old-<id>` entry
+   back, remove the `.new-<id>` entry, report which program-held path failed
+   if known, and exit with status 1.
+4. Only after the new output is in place, remove `D.old-<id>` or `O.old-<id>`.
+5. Then remove leftovers from earlier runs that hold only aiar output for this
+   `-o`. Leftovers holding anything else are reported and left alone.
+
+After every step, and after any crash, at most one of O and D holds output,
+and a complete copy of the old or the new output exists under a canonical or
+`.old-` name: a crash after the first rename leaves the old output in
+`.old-<id>`, which the next run's recovery restores. A run never leaves old and
+new output side by side at O and D.
 
 Names are a convention, not what holds a set together: an upload may rename a
 file (`release.aiar.03of10 (1).sh`). The extractor identifies parts by the set
-header below, never by name alone.
-
-Parts that end up side by side anyway, such as several sets downloaded into
-one folder, are told apart by the set identifier.
+line, never by name alone. Parts that end up side by side anyway, such as
+several sets downloaded into one folder, are told apart by the set identifier.
 
 ## Part header
 
-Line 2 of every part, the first line after the shebang or coding line, is the
-set line. Extractors read it to find and check the other parts:
+**The set line is line 2 of every part**, in every format, and only there.
+Line 1 is the shebang (bash, Node.js), `#Requires` (PowerShell), the coding
+line or an empty line (Python), or the `SEPARATOR=` line (bare). Its exact
+forms:
 
 ```text
-# aiar-set: 6f1c2a9e-0b7d-4e3a-9a51-2d8c4f7e1b30 part 03 of 10 #
+# aiar-set: 6f1c2a9e-0b7d-4e3a-9a51-2d8c4f7e1b30 part 03 of 10 #     (bash)
+# aiar-set: 6f1c2a9e-0b7d-4e3a-9a51-2d8c4f7e1b30 part 03 of 10       (Python, PowerShell, bare)
+// aiar-set: 6f1c2a9e-0b7d-4e3a-9a51-2d8c4f7e1b30 part 03 of 10      (Node.js)
 ```
 
-- The set identifier is a random UUID chosen once per `create` run. Every part
-  of one run carries the same one, and no other run does.
-- In the Node.js extractor the comment marker is `//`. Readers match the
-  pattern `aiar-set: <uuid> part <n> of <m>` anywhere in a part's first 20
-  lines, whatever the comment marker.
+- The set identifier is a random canonical lower-case UUID chosen once per
+  `create` run. Every part of one run carries the same one, and no other run
+  does.
+- A file is a part only if its line 2 matches its format's form exactly. Text
+  further down, including an archived aiar part, is never read as a set line.
+  This one rule is used by discovery, by the single-archive test, and by
+  deletion. A single archive has no set line.
 
 The lines after it say what the part holds, for a person or a model reading
 one part:
@@ -213,8 +286,36 @@ one part:
 # partial: gyldan-engine/include/gyldan/engine (also in parts 04-06) #
 ```
 
-These lines list every group the part holds in full, and every group it holds
-only some files of, with the other parts that group is in.
+- They list every group the part holds in full, every group it holds only
+  some files of with the other parts that group is in, and any over-limit file
+  (see "Files larger than the limit").
+- **Names in these lines are archive-relative and encoded.** The `-o` name is
+  its basename only. Groups and files are named by their path relative to the
+  archive's base directory, the same paths the records use; a group whose root
+  is at or above the base directory is named `.`. No absolute path or `..`
+  component is written. In every name, bytes below 0x20, DEL, U+0085, U+2028,
+  U+2029 and `%` itself are percent-encoded (`%0A`, `%E2%80%A8`, `%25`), so a
+  name can never end the comment and start a line of code in any of the four
+  extractors.
+- **Their size is bounded.** The `aiar part` line uses the widest part number
+  possible for the run (from the number of units). The `complete:`,
+  `partial:` and `over limit:` lines together take at most 1024 bytes; a list
+  that does not fit ends with `… and N more`. Packing reserves that budget, so
+  the header's size never depends on the packing result.
+
+## Templates
+
+Every archive made by 0.3, single or multi-part, uses the 0.3 templates: the
+0.2 extractor plus set discovery and the options below. Records are written
+exactly as in 0.2.
+
+Each format has one static header per variant: bash with or without the
+binary supplement, Python with or without the latin-1 coding line. **The
+variant is chosen once per set**, from all of the set's records, so every part
+of a set shares one header. If any part holds a binary record, every bash part
+carries the supplement; if any file needs latin-1, every Python part has the
+coding line. A text-only part can then extract the binary records of another
+part.
 
 ## Grouping
 
@@ -230,23 +331,22 @@ A **group** is the set of files from one repository:
 ## Packing
 
 1. **Measure exactly.** Render every file's record (separator line plus body,
-   with the language's comment prefix, encoded as written) and take its byte
-   length. Take the header's length for the language, once without and once
-   with the binary supplement. The limit is checked against these real byte
-   counts, not estimates.
+   with the format's comment prefix, encoded as written) and take its byte
+   length. Choose the set's header variant (see "Templates") and take its
+   length plus the set line, the `aiar part` line at its widest, and the
+   1024-byte budget for the descriptive lines. That is the header size for
+   every part. The limit is checked against these byte counts.
 2. **Make units.** A group that fits in one part (header included) is one unit.
    A group that does not fit is divided by its next directory level, and each
    piece is divided again until every piece fits or is a single file. A single
-   file that does not fit is a unit of its own and gets a part of its own.
+   file that does not fit is a unit of its own.
 3. **Place units, first fit, in path order.** Take units in sorted path order
    and put each into the first part with room. An over-limit file's unit
-   always opens a new part, and nothing else is added to that part. A part's header is the bash
-   header with the binary supplement if any unit in it is binary.
+   always opens a new part, and nothing else is added to that part.
 
-At 100 KiB, first fit reached the lower bound (39 parts) on the measured data,
-where filling one part at a time ("next fit") needed 46. It does not keep the pieces
-of a split repository in consecutive parts. The header lines above say where
-the other pieces are, and nothing in extraction depends on part order.
+First fit does not keep the pieces of a split repository in consecutive
+parts. The header lines say where the other pieces are, and nothing in
+extraction depends on which part holds what.
 
 The limit is best effort: no file is rejected for its size. Even with a limit
 smaller than the header plus the smallest record, creation succeeds, with
@@ -257,7 +357,7 @@ every file in a part of its own and a warning for each part over the limit.
 A file is the smallest unit and is never divided. One larger than the limit
 is written as an ordinary `t:` or `b:` record, alone in its part, so the record
 format and every extractor's record handling are unchanged. The part's header
-lines say why it is over the limit, here with `--max-size 100KiB`:
+says why it is over the limit, here with `--max-size 100KiB`:
 
 ```text
 # aiar part 05 of 40 of release.aiar.sh.txt, limit 102400 bytes #
@@ -270,15 +370,17 @@ own.
 
 ## Extraction
 
-Running any part extracts the whole set: `bash release.aiar.03of10.sh`.
-The other self-extractors and `aiar extract release.aiar.03of10.sh` do the
-same. A file with no set line is a single archive and extracts as today.
+Running any part extracts the whole set: `bash release.aiar.03of10.sh`. The
+other self-extractors and `aiar extract release.aiar.03of10.sh` do the same. A
+file with no set line is a single archive and extracts as today.
 
-1. **Find the parts.** The extractor reads its own set line, then scans the
-   regular files in its own directory (the directory of `$0`, `__file__`,
-   `__filename` or `$PSCommandPath`). For each it reads the first 20 lines and
-   keeps those with the same set identifier. Today's bash extractor already
-   reads its own data from `$0`, so it already knows its own path.
+1. **Find the parts.** The extractor reads its own set line, then looks at the
+   entries in its own directory (the directory of `$0`, `__file__`,
+   `__filename` or `$PSCommandPath`, or of the path given to `aiar extract`).
+   It skips symbolic links, anything that is not a regular file, and
+   unreadable files, and reads at most the first 4096 bytes of each of the
+   rest, checking line 2 for a set line in the same format. Today's bash
+   extractor already reads its own data from `$0`.
 2. **Check the set.** Every part number from 1 to M must be present, and every
    part must give the same M. Problems are reported together, before anything
    is written:
@@ -286,25 +388,37 @@ same. A file with no set line is a single archive and extracts as today.
      `missing parts 04, 07 of 10 (expected release.aiar.04of10.sh, release.aiar.07of10.sh)`;
    - the same part number found in two files: their contents are compared, and
      identical copies are accepted with a note, different ones are an error;
-   - files with the same base name but a different set identifier, reported as
-     belonging to another set and ignored.
+   - parts of other sets, whatever their names, reported as a count
+     (`ignored 12 parts of 3 other sets`) and otherwise ignored;
+   - a file with this set's identifier in a different format: an error.
    With anything missing or conflicting the extractor writes nothing and exits
    with status 1.
 3. **Extract in part order,** 1 to M, using each part's own data section and
-   separator, with the same skip-existing rule as today.
+   separator, with the same skip-existing rule as today. Other parts are read
+   as data only. No extractor executes, sources or imports another part.
 
-Options, accepted by every self-extractor and by `aiar extract`:
+| Options | Behaviour | Status |
+|---|---|---|
+| none, set complete | extract every part | 0 |
+| none, part missing or conflicting | write nothing, report | 1 |
+| `--partial`, set complete | as with no option | 0 |
+| `--partial`, parts missing | report, extract the parts present, list groups that reach into a missing part as incomplete | 2 |
+| `--partial`, conflicting duplicate | write nothing, report | 1 |
+| `--this-part` | extract only the file run; no discovery | 0 |
+| `--this-part` with `--partial` | usage error | 1 |
+| `-t` (`aiar extract` only) | write nothing; report parts found, missing, other sets, and each part's files | 0, or 1 if the set is incomplete |
 
-- `--this-part` extracts only the file run, and does not look for others. This
-  is how a single part was extracted before.
-- `--partial` extracts the parts that are present, in order, after reporting
-  the missing ones, and exits with status 2. Groups that reach into a missing
-  part are listed as incomplete.
-- `-t` (`aiar extract` only, as today) writes nothing. It reports the parts
-  found, any that are missing, and the files each part would create.
+Options that exist today (`--include`, `--exclude`, `-C`, `-v` on
+`aiar extract`) apply to the records of every part alike. `-C` sets where
+files are written; discovery still looks in the part's own directory.
 
 Running a second part of a set already extracted finds the same set and skips
 every existing file, so it changes nothing.
+
+**Node.js (open decision).** Whether the Node.js extractor gets multi-part
+support is still to be decided. If it does not, a Node.js result needing more
+than one part is a creation error (status 1) naming `--max-size unlimited` and
+the other formats, and single Node.js archives are unchanged.
 
 ### Bash 3.2
 
@@ -318,72 +432,112 @@ written for 3.2 runs everywhere. That rules out:
 
 Use indexed arrays, `while IFS= read -r` loops, `tr` and `printf %q` instead.
 Before bash 4.4, `set -u` treats an empty array as unbound, so either avoid
-`set -u` or expand arrays as `${a[@]+"${a[@]}"}`.
+`set -u` or expand arrays as `${a[@]+"${a[@]}"}`. Quote every path, and pass
+`--` or a `./` prefix where a name could start with `-`.
 
 The tools it calls differ too: BSD on macOS, GNU on Linux. Use only options
-both accept (for example `base64 --decode`, not `-d` or `-D`; no `stat` or
-`sed -i`), following the existing extractor's choices.
+both accept, and no `stat` or `sed -i`. The existing extractor's `base64 -d`
+and `sed 's/\r$//'` work on macOS 26.6 (checked 28 November 2026: `base64 -d`
+decodes and the `sed` leaves a trailing `r` alone), so new code follows them,
+and the bash test row covers a base64 line that ends in `r`. `head -c`, `cmp`
+and `dirname` are available on all target hosts.
 
 ## Verbose output
 
-With `-v`, after writing it prints one line per part: name, size, number of
-files, and the groups complete or partial in it.
+With `-v`, after writing, `create` prints to standard error one line per part:
+name, size, number of files, and the groups complete or partial in it, marked
+when the part is over the limit.
 
 ## Tests
 
-- Everything fits: the output is byte-identical to the archive made with
-  `--max-size unlimited`, apart from the separator.
-- `--max-size 0` and `--max-size unlimited` write one file however large; the
-  default splits above 524288 bytes; size suffixes parse as specified and
-  malformed sizes are rejected.
-- No part exceeds the limit, measured on the files written, for each language,
-  with and without binary files, except a part holding a single over-limit
-  file.
-- A group that fits is never split across parts.
-- An over-limit group splits only at directory boundaries.
-- Extracting all parts in any order rebuilds the input tree exactly.
+Creation:
+
+- Everything fits: one file at `-o`, no set line, byte-identical to the archive
+  made with `--max-size unlimited`, apart from the separator, in all five
+  formats.
+- `--max-size 0`, `0k` and `unlimited` write one file however large; the
+  default splits above 524288 bytes; `K`/`KiB`/`M`/`MiB`/`G`/`GiB`/`B` parse
+  case-insensitively; `KB`, `1.5M`, `-1` and `x` are rejected with status 2.
+- No part exceeds the limit, measured on the files written, for each format and
+  header variant, with and without binary files, including a limit that each
+  part's units fill exactly with partial groups present; except a part holding
+  a single over-limit file.
+- A group that fits is never split across parts; an over-limit group splits
+  only at directory boundaries; files outside any repository group by operand.
 - A text file and a binary file each over the limit get a part of their own,
   nothing else is placed in those parts, the warning and the "over limit"
   header line name them, and they rebuild exactly.
 - A single-part archive over the limit only because of one large file goes to
-  standard output with the warning.
+  standard output with the warning; standard output fails with status 1 when
+  several parts are needed, under the default limit as well as an explicit
+  one, and succeeds with `--max-size unlimited`.
 - A limit below header plus the smallest record still succeeds: one file per
   part, each over-limit part warned about.
-- Standard output fails when splitting would be needed, under the default
-  limit as well as an explicit one, and succeeds with `--max-size unlimited`.
-- Part names follow the naming table for each row, and every part's language
-  is detected from its name.
-- Running any one part, in each of the five extractors, extracts the whole set;
-  the result equals extracting with `--max-size unlimited`.
-- A missing part: nothing is written, the missing numbers and expected names
-  are reported, and the status is 1. With `--partial` the present parts are
-  extracted and the status is 2.
-- A renamed part is still found by its set line.
-- A duplicate identical part is accepted; a differing duplicate is an error.
-- A part of another set in the same directory is ignored and reported as
-  another set.
-- A multi-part set is written into `<name>.aiar-parts/`; a single-part archive
-  is written to `-o` with no directory.
-- Re-running with the same `-o` replaces an earlier parts directory, from a
-  set of a different size and from a single-file run, and an earlier single
-  file when the new output is a set. Afterwards only the new output exists.
-- A parts directory holding a file with no set line, or a subdirectory, makes
-  creation fail before anything changes; so does a non-aiar file at `-o` when
-  the new output is a set.
-- A failure while writing the new set leaves the earlier output unchanged.
-- A leftover `.new-` or `.old-` directory is reported and removed on the next
-  run.
+- Part names follow the naming table for every row, and detection gives each
+  part the same result as `-o`.
+- Header lines list the right complete, partial and over-limit groups; names
+  containing `\n<command>`, `\r`, U+2028 and `%` are encoded, and running every
+  part in all four self-extractors never executes the command; no part
+  contains the absolute base directory, `$HOME` or the `-o` directory; a list
+  longer than the budget ends with `… and N more`.
+- Every part of a set shares one header variant: a bash set with text only in
+  part 01 and binary in part 02 rebuilds fully when part 01 is run; likewise a
+  Python set with latin-1 text in one part.
+- The same inputs and limit give the same parts and contents, apart from
+  identifiers; Python and Rust give identical sets (the parity test).
+- Messages, streams and statuses match the "Messages and exit statuses" table,
+  in both CLIs; `-v` prints the per-part summary to standard error.
+
+Collection and replacement:
+
+- With `-o` inside the archived tree, a second run archives no file from the
+  parts directory, `.new-` or `.old-` entries, and its file list equals the
+  first run's.
+- Sets for `-o release.sh` and `-o release.ps1` from the same tree coexist,
+  and a later single-file `-o release.py` removes neither.
+- Re-running with the same `-o` replaces an earlier set, from a set of a
+  different size and from a single-file run, and an earlier single file when
+  the new output is a set. Afterwards only the new output exists.
+- A parts directory holding a file with no set line, a part naming another
+  `-o`, or a subdirectory makes creation fail with status 1 before anything
+  changes; so does a non-aiar file at `-o` when it would be removed.
+- Fault injection after every step of every transition (set to set, file to
+  set, set to file, file to file), then a next run that itself fails while
+  writing: a complete old or new output always exists, and O and D never both
+  hold output. On Windows, a part held open during the swap rolls back.
+- Recovery restores a lone complete `.old-<uuid>`; a `D.old-keep` directory is
+  never touched; leftovers holding other files are reported and kept.
+
+Extraction (six rows: the four self-extractors and both CLIs' `aiar extract`,
+which also cover bare sets):
+
+- Running any one part extracts the whole set; extracting all parts in any
+  order, or any single part, gives the same tree as `--max-size unlimited`.
+- Every line of the options table, with its status.
+- A renamed part is still found by its set line; a duplicate identical part
+  is accepted; a differing duplicate is an error; parts of other sets are
+  counted and ignored; a part of this set in another format is an error.
+- A single archive (bare and bash) whose content is a parts directory extracts
+  as itself, both beside the original parts and elsewhere.
+- A part 02 whose extractor code is replaced by a marker command still yields
+  its records, and the marker never runs.
+- A 1 GiB file with no newlines, a FIFO and a symbolic link beside a set do not
+  stall or change extraction.
 - Extracting from the parts directory writes relative to the current
-  directory.
-- `--this-part` extracts only that part.
+  directory; `-C` writes elsewhere and still finds the parts.
+- `-t` reports parts found, missing parts, other sets and each part's files.
 - Running a second part after a full extraction changes nothing.
+- The bash row runs under macOS `/bin/bash` 3.2, with a binary file whose
+  base64 has a line ending in `r`.
 
 ## Not covered
 
-- Splitting a single file across parts. A file over the limit is written
-  whole in a part of its own.
-
+- Splitting a single file across parts. A file over the limit is written whole
+  in a part of its own.
 - A limit on the number of files per part, or on lines rather than bytes.
 - Compression. An archive's text is meant to be read as it is.
 - Removing earlier output written for a different `-o`.
 - Finding parts in directories other than the one the run part is in.
+- Locking against two `create` runs writing the same `-o` at once.
+- The pre-existing path checks in the extractors (bash has none; Node.js and
+  PowerShell compare string prefixes). A separate change.
