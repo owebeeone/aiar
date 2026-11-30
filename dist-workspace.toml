@@ -45,3 +45,8 @@ github-attestations-filters = [
     "*.sha256",
     "sha256.sum",
 ]
+
+# GitHub retired the macos-14 runner that dist 0.31.0 picks for Apple Silicon
+# ("The configuration 'macos-14-arm64-us-default' is not supported", rust/v0.3.0).
+[dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"
