@@ -319,3 +319,184 @@ def reserved_header_size(lang: str, base_header_size: int, width: int, output_na
     lines = _line(lang, f"aiar-set: {set_id} part {widest} of {widest}")
     lines += _line(lang, f"aiar part {widest} of {widest} of {encode_header_name(output_name)}, limit {limit} bytes")
     return base_header_size + len(to_bytes(lines)) + DESCRIPTION_BUDGET
+
+
+# --- Discovery and checking (aiar extract) -------------------------------------
+
+# How much of each candidate is read to recognise it.
+CANDIDATE_BYTES = 4096
+# How much of a present part is read for its `partial:` lines.
+_HEADER_BYTES = 65536
+
+USAGE = """usage: {name} [--this-part | --partial] [-h]
+
+Extracts the files in this aiar archive under the current directory. When it
+is one part of a set, the other parts are found beside it and the whole set
+is extracted.
+
+  --this-part  extract only this file
+  --partial    when parts are missing, extract the ones present (status 3)
+  -h, --help   show this help
+"""
+
+
+def _plural(n: int, word: str) -> str:
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+
+
+@dataclass
+class Discovery:
+    """The parts of the run part's set found beside it, after checking."""
+
+    set_line: SetLine
+    parts: dict  # part number -> chosen Path
+    missing: List[int]
+    errors: int
+    output_name: Optional[str]  # encoded -o name from the run part's `aiar part` line
+
+
+def _read_head(path: Path, size: int) -> Optional[bytes]:
+    try:
+        with open(path, "rb") as f:
+            return f.read(size)
+    except OSError:
+        return None
+
+
+def _same_content(a: Path, b: Path) -> bool:
+    try:
+        with open(a, "rb") as fa, open(b, "rb") as fb:
+            while True:
+                ca, cb = fa.read(1 << 20), fb.read(1 << 20)
+                if ca != cb:
+                    return False
+                if not ca:
+                    return True
+    except OSError:
+        return False
+
+
+def missing_message(missing: Sequence[int], total: int, output_name: Optional[str]) -> str:
+    """`missing part(s) NN, NN of MM (expected <name>, <name>)`."""
+    from .naming import part_name
+
+    word = "part" if len(missing) == 1 else "parts"
+    text = f"missing {word} {', '.join(_number(n, total) for n in missing)} of {total}"
+    if output_name:
+        text += f" (expected {', '.join(part_name(output_name, n, total) for n in missing)})"
+    return text
+
+
+def discover(run: Path, set_line_: SetLine, emit, decode_utf16: bool = True, partial: bool = False) -> Discovery:
+    """Find and check the other parts of `run`'s set in its directory.
+
+    `emit` receives each message for standard error as it is met, in the
+    order the extraction messages in the implementation plan give.
+    """
+    import os
+    import stat as stat_module
+
+    directory = run.parent
+    candidates = {set_line_.number: [run]}
+    errors = 0
+    other_ids = set()
+    other_parts = 0
+    try:
+        names = sorted(os.listdir(directory), key=os.fsencode)
+    except OSError:
+        names = []
+    for name in names:
+        if name == run.name:
+            continue
+        path = directory / name
+        try:
+            if not stat_module.S_ISREG(os.lstat(path).st_mode):
+                continue
+        except OSError:
+            continue
+        data = _read_head(path, CANDIDATE_BYTES)
+        if data is None:
+            continue
+        if is_utf16(data) and not decode_utf16:
+            emit(f"{name}: UTF-16, re-save as UTF-8 or use aiar extract")
+            continue
+        found = read_set_line(data, decode_utf16)
+        if found == MALFORMED:
+            emit(f"{name}: malformed set line, ignored")
+            continue
+        if not isinstance(found, SetLine):
+            continue
+        if found.set_id != set_line_.set_id:
+            other_ids.add(found.set_id)
+            other_parts += 1
+            continue
+        if found.lang != set_line_.lang:
+            emit(f"Error: {name} is a part of this set in another format")
+            errors += 1
+            continue
+        if found.total != set_line_.total:
+            emit(f"Error: {name} says this set has {found.total} parts, not {set_line_.total}")
+            errors += 1
+            continue
+        candidates.setdefault(found.number, []).append(path)
+
+    total = set_line_.total
+    parts = {}
+    for number in sorted(candidates):
+        first, *others = candidates[number]
+        parts[number] = first
+        for other in others:
+            if _same_content(first, other):
+                emit(f"{first.name} and {other.name} are identical copies of part {_number(number, total)}; using {first.name}")
+            else:
+                emit(f"Error: {first.name} and {other.name} are different files for part {_number(number, total)}")
+                errors += 1
+    if other_parts:
+        emit(f"ignored {_plural(other_parts, 'part')} of {len(other_ids)} other {'set' if len(other_ids) == 1 else 'sets'}")
+
+    head = _read_head(run, _HEADER_BYTES) or b""
+    part_line = read_part_line(head, set_line_)
+    output_name = part_line.output_name if part_line else None
+    missing = [n for n in range(1, total + 1) if n not in parts]
+    if missing:
+        prefix = "Warning: " if partial else "Error: "
+        emit(prefix + missing_message(missing, total, output_name))
+    return Discovery(set_line_, parts, missing, errors, output_name)
+
+
+_PARTIAL_ITEM = re.compile(r"(.+?) \(also in parts? ([0-9, -]+)\)(?: |$)")
+
+
+def partial_groups(path: Path, lang: str) -> List[Tuple[str, List[int]]]:
+    """The groups in a part's `partial:` line, with the other parts each is in."""
+    head = _read_head(path, _HEADER_BYTES) or b""
+    if head.startswith(_BOM_UTF8):
+        head = head[len(_BOM_UTF8):]
+    prefix = f"{comment_prefix(lang)}partial: "
+    tail = " #" if normalize_lang(lang) == "bash" else ""
+    for raw in head.decode("utf-8", errors="surrogateescape").split("\n")[2:]:
+        line = raw[:-1] if raw.endswith("\r") else raw
+        if not line.startswith(prefix):
+            continue
+        body = line[len(prefix):]
+        if tail and body.endswith(tail):
+            body = body[: -len(tail)]
+        groups = []
+        for match in _PARTIAL_ITEM.finditer(body):
+            numbers = []
+            for piece in match.group(2).split(", "):
+                a, _, b = piece.partition("-")
+                numbers.extend(range(int(a), int(b or a) + 1))
+            groups.append((match.group(1), numbers))
+        return groups
+    return []
+
+
+def incomplete_groups(parts: dict, missing: Sequence[int], lang: str) -> List[str]:
+    """Groups named in a present part's `partial:` line that reach into a missing part."""
+    names: List[str] = []
+    for number in sorted(parts):
+        for name, others in partial_groups(parts[number], lang):
+            if any(n in missing for n in others) and name not in names:
+                names.append(name)
+    return names

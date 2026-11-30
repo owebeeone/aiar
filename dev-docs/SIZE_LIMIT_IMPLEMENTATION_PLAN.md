@@ -395,6 +395,46 @@ format; compare duplicate part numbers by content.
   `-C`, and a second run after full extraction. In this step only the Python
   `aiar extract` row is enabled.
 
+**Extraction messages** (fixed in Step 3.1; every row prints exactly these).
+`<name>` is a file's name in the part's directory; `NN` and `MM` are part
+numbers padded to the width of the part count.
+
+1. The run part is read first. A malformed line 2 gives
+   `Error: <name>: malformed set line` and status 1. No set line: a single
+   archive, extracted as today.
+2. The other entries of its directory are scanned in byte order of their
+   names, skipping the run part's own name, symbolic links, anything that is
+   not a regular file, and unreadable files. Each prints at most one line, to
+   standard error, as it is met:
+   - `<name>: malformed set line, ignored`
+   - `<name>: UTF-16, re-save as UTF-8 or use aiar extract` (self-extractors;
+     `aiar extract` decodes it instead);
+   - `Error: <name> is a part of this set in another format`;
+   - `Error: <name> says this set has <K> parts, not <MM>`.
+3. For each part number with more than one file, in number order, each later
+   file is compared with the first: `<a> and <b> are identical copies of part NN; using <a>`
+   or `Error: <a> and <b> are different files for part NN`.
+4. `ignored <N> part(s) of <K> other set(s)` when there are any.
+5. Missing parts: `missing part(s) NN, NN of MM (expected <name>, <name>)`,
+   prefixed `Error: ` (or `Warning: ` with `--partial`). The expected names
+   follow "Part names" from the `-o` name in the run part's `aiar part` line.
+6. After any error: `Nothing was extracted.` and status 1.
+7. Extraction prints today's per-file lines, part by part, then
+   `Extraction complete.` (status 0). With `--partial` and parts missing it
+   prints `Warning: incomplete groups: <g> <g>` (groups named in a present
+   part's `partial:` line whose other parts include a missing one, in order of
+   first appearance), then `Extraction incomplete: <P> of <MM> parts.`, status 3.
+8. Self-extractor arguments: `--this-part`, `--partial`, `-h`, `--help`. Help
+   goes to standard output with status 0; an unknown argument prints
+   `Error: unknown argument '<arg>'` and the usage to standard error, status
+   2; `--this-part` with `--partial` prints
+   `Error: --this-part and --partial cannot be used together` and the usage,
+   status 2.
+9. `aiar extract -t` on a part lists, per present part in order,
+   `part NN of MM: <name>` and then that part's files as `-t` lists them
+   today; messages 2 to 5 go to standard error; status 1 if a part is
+   missing or conflicting, else 0.
+
 ### Step 3.2: bash extractor (~300 LOC)
 
 - Arguments: `--this-part`, `--partial`, `--help` and `-h` (usage, nothing

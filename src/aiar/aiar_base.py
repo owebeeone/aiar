@@ -1076,6 +1076,16 @@ def _main():
         action="store_true",
         help="Print filenames as they are extracted.",
     )
+    extract_parser.add_argument(
+        "--this-part",
+        action="store_true",
+        help="For a part of a set, extract only this file, without looking for the other parts.",
+    )
+    extract_parser.add_argument(
+        "--partial",
+        action="store_true",
+        help="For a part of a set with parts missing, extract the parts present (status 3).",
+    )
 
     args = parser.parse_args()
     
@@ -1209,22 +1219,66 @@ def _main():
         # Don't crash printing non-ASCII file names to a console that can't show them.
         if hasattr(sys.stdout, "reconfigure"):
             sys.stdout.reconfigure(errors="replace")
+        if args.this_part and args.partial:
+            extract_parser.error("--this-part and --partial cannot be used together")
         try:
-            include_patterns = _parse_patterns(args.include)
-            exclude_patterns = _parse_patterns(args.exclude)
-            extract_aiar(
-                args.aiar_file,
-                test_mode=args.test,
-                output_dir=args.directory,
-                include_patterns=include_patterns,
-                exclude_patterns=exclude_patterns,
-                verbose=args.verbose
-            )
-            if not args.test:
-                print("Extraction complete.")
+            status = _extract_command(args)
         except Exception as e:
             print(f"Error extracting aiar file: {e}", file=sys.stderr)
             sys.exit(1)
+        if status:
+            sys.exit(status)
+
+
+def _extract_command(args) -> int:
+    """`aiar extract`: one archive, or the whole set a part belongs to. Returns the status."""
+    from .sets import CANDIDATE_BYTES, MALFORMED, SetLine, discover, incomplete_groups, read_set_line
+
+    def emit(message):
+        print(message, file=sys.stderr)
+
+    options = dict(
+        test_mode=args.test,
+        output_dir=args.directory,
+        include_patterns=_parse_patterns(args.include),
+        exclude_patterns=_parse_patterns(args.exclude),
+        verbose=args.verbose,
+    )
+    run = Path(args.aiar_file).resolve()
+    with open(run, "rb") as f:
+        head = f.read(CANDIDATE_BYTES)
+    found = read_set_line(head, decode_utf16=True)
+    if found == MALFORMED:
+        emit(f"Error: {run.name}: malformed set line")
+        return 1
+    if args.this_part or not isinstance(found, SetLine):
+        extract_aiar(run, **options)
+        if not args.test:
+            print("Extraction complete.")
+        return 0
+
+    found_set = discover(run, found, emit, decode_utf16=True, partial=args.partial)
+    total = found.total
+    width = len(str(total))
+    if args.test:
+        for number in sorted(found_set.parts):
+            part = found_set.parts[number]
+            print(f"part {number:0{width}d} of {total}: {part.name}")
+            extract_aiar(part, **options)
+        return 1 if found_set.errors or found_set.missing else 0
+    if found_set.errors or (found_set.missing and not args.partial):
+        emit("Nothing was extracted.")
+        return 1
+    for number in sorted(found_set.parts):
+        extract_aiar(found_set.parts[number], **options)
+    if found_set.missing:
+        groups = incomplete_groups(found_set.parts, found_set.missing, found.lang)
+        if groups:
+            emit(f"Warning: incomplete groups: {' '.join(groups)}")
+        print(f"Extraction incomplete: {len(found_set.parts)} of {total} parts.")
+        return 3
+    print("Extraction complete.")
+    return 0
 
 
 if __name__ == "__main__":
