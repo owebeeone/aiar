@@ -76,6 +76,26 @@ pub fn python_path_eq(a: &Path, b: &Path) -> bool {
     python_path_cmp(a, b) == Ordering::Equal
 }
 
+/// Orders and compares paths like Python's `Path` (component-wise; case-insensitive on Windows).
+pub struct PathKey(pub PathBuf);
+
+impl PartialEq for PathKey {
+    fn eq(&self, other: &Self) -> bool {
+        python_path_eq(&self.0, &other.0)
+    }
+}
+impl Eq for PathKey {}
+impl PartialOrd for PathKey {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for PathKey {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        python_path_cmp(&self.0, &other.0)
+    }
+}
+
 /// True if `ancestor` is `path` or one of its parents (Python `p == a or a in p.parents`).
 pub fn is_within(path: &Path, ancestor: &Path) -> bool {
     let p = components(path);

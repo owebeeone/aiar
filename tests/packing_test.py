@@ -203,6 +203,24 @@ class GyldanReleaseTests(unittest.TestCase):
                         if not part.over_limit:
                             self.assertLessEqual(part.size, int(limit))
 
+    def test_recorded_assignments(self):
+        # The Rust tests check the same per-file part numbers and header sizes,
+        # in the order of the platform they run on.
+        for lang, by_limit in self.fixture["assignments"].items():
+            for limit, by_order in by_limit.items():
+                for order, flavour in gyldan_fixture.ORDERS.items():
+                    with self.subTest(lang=lang, limit=limit, order=order):
+                        plan = gyldan_fixture.plan(self.fixture, lang, int(limit), flavour)
+                        self.assertEqual(gyldan_fixture.assignment(self.fixture, plan), by_order[order])
+                        self.assertEqual(plan.parts[0].header_size, self.fixture["header_size"][lang][limit])
+                        self.assertEqual(len(plan.parts), self.fixture["parts"][lang][limit])
+
+    def test_host_order_is_recorded(self):
+        # This host's Path orders the fixture as its recorded order does.
+        plan = gyldan_fixture.plan(self.fixture, "bare", 102400)
+        expected = self.fixture["assignments"]["bare"]["102400"][gyldan_fixture.HOST_ORDER]
+        self.assertEqual(gyldan_fixture.assignment(self.fixture, plan), expected)
+
     def test_over_limit_files_at_100_kib(self):
         # Exactly the files whose record does not fit beside the header are alone
         # in over-limit parts: database.h (227 KiB) and native_open.h, which is

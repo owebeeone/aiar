@@ -6,7 +6,11 @@
 mod archive;
 mod collect;
 mod extract;
+mod grouping;
+mod naming;
+mod packing;
 mod paths;
+mod sizes;
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -21,7 +25,7 @@ use archive::Lang;
 use collect::{find_files_to_archive, GitIgnoreMatcher};
 use paths::{
     common_path, fnmatch_regex, glob_paths, is_within, matches_patterns, parse_patterns,
-    posix_relative, python_path_cmp, python_path_eq, resolve, resolve_nonstrict,
+    posix_relative, python_path_eq, resolve, resolve_nonstrict, PathKey,
 };
 
 #[derive(Parser)]
@@ -233,26 +237,6 @@ fn make_executable(path: &Path) {
 
 #[cfg(not(unix))]
 fn make_executable(_path: &Path) {}
-
-/// Orders and compares paths like Python's `Path` (component-wise; case-insensitive on Windows).
-struct PathKey(PathBuf);
-
-impl PartialEq for PathKey {
-    fn eq(&self, other: &Self) -> bool {
-        python_path_eq(&self.0, &other.0)
-    }
-}
-impl Eq for PathKey {}
-impl PartialOrd for PathKey {
-    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        Some(self.cmp(other))
-    }
-}
-impl Ord for PathKey {
-    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        python_path_cmp(&self.0, &other.0)
-    }
-}
 
 fn main() -> ExitCode {
     let cli = Cli::parse();

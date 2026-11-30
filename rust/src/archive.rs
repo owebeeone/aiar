@@ -88,8 +88,40 @@ fn has_non_utf8_text(files: &[PathBuf], binary_all: bool) -> bool {
     })
 }
 
-fn new_separator() -> String {
+pub fn new_separator() -> String {
     format!("++++++++++--------:{}:", uuid::Uuid::new_v4())
+}
+
+/// Which optional parts a header carries: the bash base64 decoder, or the
+/// Python latin-1 coding line. Other languages have a single header.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct HeaderVariant {
+    pub binary_supplement: bool,
+    pub latin1: bool,
+}
+
+impl HeaderVariant {
+    /// The variant for an archive of `files`, chosen once from all of them.
+    pub fn for_files(files: &[PathBuf], lang: Lang, binary_all: bool) -> HeaderVariant {
+        HeaderVariant {
+            binary_supplement: lang == Lang::Bash && (binary_all || has_binary_file(files)),
+            latin1: lang == Lang::Python && has_non_utf8_text(files, binary_all),
+        }
+    }
+}
+
+/// The extractor header for `lang`, as written before the records.
+pub fn render_header(lang: Lang, separator: &str, variant: HeaderVariant) -> Vec<u8> {
+    let template = match lang {
+        Lang::Bash if variant.binary_supplement => BASH_BINARY,
+        Lang::Bash => BASH,
+        Lang::Python if variant.latin1 => PYTHON_LATIN1,
+        Lang::Python => PYTHON,
+        Lang::NodeJs => NODEJS,
+        Lang::PowerShell => POWERSHELL,
+        Lang::Bare => BARE,
+    };
+    template.replace(PLACEHOLDER, separator).into_bytes()
 }
 
 /// Write an archive of `files` (already sorted and de-duplicated) to `out`.
@@ -102,110 +134,111 @@ pub fn write_archive(
     verbose: bool,
 ) -> io::Result<()> {
     let separator = new_separator();
-    let header = match lang {
-        Lang::Bash if binary_all || has_binary_file(files) => BASH_BINARY,
-        Lang::Bash => BASH,
-        Lang::Python if has_non_utf8_text(files, binary_all) => PYTHON_LATIN1,
-        Lang::Python => PYTHON,
-        Lang::NodeJs => NODEJS,
-        Lang::PowerShell => POWERSHELL,
-        Lang::Bare => BARE,
-    };
-    out.write_all(header.replace(PLACEHOLDER, &separator).as_bytes())?;
-    write_data_section(out, files, base_dir, &separator, binary_all, lang.comment_prefix(), verbose)
+    let variant = HeaderVariant::for_files(files, lang, binary_all);
+    out.write_all(&render_header(lang, &separator, variant))?;
+    write_records(out, files, base_dir, &separator, lang, binary_all, verbose)
 }
 
-fn write_data_section(
+/// Why a record could not be rendered; the writer skips it with a warning.
+#[derive(Debug)]
+pub enum RecordError {
+    NotUnderBase(String),
+    Read(io::Error),
+}
+
+impl std::fmt::Display for RecordError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            RecordError::NotUnderBase(m) => f.write_str(m),
+            RecordError::Read(e) => e.fmt(f),
+        }
+    }
+}
+
+/// One record: its separator line and body, exactly as written.
+pub fn render_record(
+    filepath: &Path,
+    base_dir: &Path,
+    separator: &str,
+    lang: Lang,
+    binary_all: bool,
+) -> Result<Vec<u8>, RecordError> {
+    let Some(relative) = posix_relative(filepath, base_dir) else {
+        return Err(RecordError::NotUnderBase(format!(
+            "{} is not under {}",
+            filepath.display(),
+            base_dir.display()
+        )));
+    };
+    let data = fs::read(filepath).map_err(RecordError::Read)?;
+    let prefix = lang.comment_prefix().as_bytes();
+    let mut entry = Vec::with_capacity(data.len() + 128);
+    if binary_all || is_binary(&data) {
+        push_marker(&mut entry, prefix, separator, b'b', &relative);
+        let encoded = STANDARD.encode(data);
+        for chunk in encoded.as_bytes().chunks(76) {
+            entry.extend_from_slice(prefix);
+            entry.extend_from_slice(chunk);
+            entry.push(b'\n');
+        }
+        return Ok(entry);
+    }
+    // Text is copied byte-for-byte in whatever encoding it uses.
+    let mut content = data;
+    if !content.is_empty() && !content.ends_with(b"\n") {
+        content.push(b'\n');
+    }
+    push_marker(&mut entry, prefix, separator, b't', &relative);
+    if prefix.is_empty() || content.is_empty() {
+        entry.extend_from_slice(&content);
+    } else {
+        // Comment each line; split only on LF so CR/FF stay inside their line
+        entry.extend_from_slice(prefix);
+        for &b in &content[..content.len() - 1] {
+            entry.push(b);
+            if b == b'\n' {
+                entry.extend_from_slice(prefix);
+            }
+        }
+        entry.push(b'\n');
+    }
+    Ok(entry)
+}
+
+/// Write the records of `files` in order. A file that cannot be read is
+/// skipped with a warning.
+pub fn write_records(
     out: &mut dyn Write,
     files: &[PathBuf],
     base_dir: &Path,
     separator: &str,
+    lang: Lang,
     binary_all: bool,
-    prefix: &str,
     verbose: bool,
 ) -> io::Result<()> {
-    let prefix = prefix.as_bytes();
     for filepath in files {
-        let warn = |e: &dyn std::fmt::Display| {
-            eprintln!(
-                "Warning: Could not read file '{}'. Skipping. Error: {}",
-                filepath.display(),
-                e
-            )
-        };
-        let Some(relative) = posix_relative(filepath, base_dir) else {
-            warn(&format!("{} is not under {}", filepath.display(), base_dir.display()));
-            continue;
-        };
         if verbose {
-            // stderr, so verbose output never ends up inside an archive written to stdout
-            eprintln!("Adding: {}", String::from_utf8_lossy(&relative));
+            if let Some(relative) = posix_relative(filepath, base_dir) {
+                // stderr, so verbose output never ends up inside an archive written to stdout
+                eprintln!("Adding: {}", String::from_utf8_lossy(&relative));
+            }
         }
-
-        if binary_all || is_binary_file(filepath) {
-            write_marker(out, prefix, separator, b'b', &relative)?;
-            let data = match fs::read(filepath) {
-                Ok(d) => d,
-                Err(e) => {
-                    warn(&e);
-                    continue;
-                }
-            };
-            let encoded = STANDARD.encode(data);
-            for chunk in encoded.as_bytes().chunks(76) {
-                out.write_all(prefix)?;
-                out.write_all(chunk)?;
-                out.write_all(b"\n")?;
+        match render_record(filepath, base_dir, separator, lang, binary_all) {
+            Ok(entry) => out.write_all(&entry)?,
+            Err(e) => {
+                eprintln!("Warning: Could not read file '{}'. Skipping. Error: {}", filepath.display(), e);
             }
-        } else {
-            // Text is copied byte-for-byte in whatever encoding it uses.
-            let mut content = match fs::read(filepath) {
-                Ok(d) => d,
-                Err(e) => {
-                    warn(&e);
-                    continue;
-                }
-            };
-            if !content.is_empty() && !content.ends_with(b"\n") {
-                content.push(b'\n');
-            }
-            let mut entry = Vec::with_capacity(content.len() + 128);
-            entry.extend_from_slice(prefix);
-            entry.extend_from_slice(separator.as_bytes());
-            entry.extend_from_slice(b"t:");
-            entry.extend_from_slice(&relative);
-            entry.push(b'\n');
-            if prefix.is_empty() || content.is_empty() {
-                entry.extend_from_slice(&content);
-            } else {
-                // Comment each line; split only on LF so CR/FF stay inside their line
-                entry.extend_from_slice(prefix);
-                for &b in &content[..content.len() - 1] {
-                    entry.push(b);
-                    if b == b'\n' {
-                        entry.extend_from_slice(prefix);
-                    }
-                }
-                entry.push(b'\n');
-            }
-            out.write_all(&entry)?;
         }
     }
     Ok(())
 }
 
-fn write_marker(
-    out: &mut dyn Write,
-    prefix: &[u8],
-    separator: &str,
-    kind: u8,
-    relative: &[u8],
-) -> io::Result<()> {
-    out.write_all(prefix)?;
-    out.write_all(separator.as_bytes())?;
-    out.write_all(&[kind, b':'])?;
-    out.write_all(relative)?;
-    out.write_all(b"\n")
+fn push_marker(entry: &mut Vec<u8>, prefix: &[u8], separator: &str, kind: u8, relative: &[u8]) {
+    entry.extend_from_slice(prefix);
+    entry.extend_from_slice(separator.as_bytes());
+    entry.extend_from_slice(&[kind, b':']);
+    entry.extend_from_slice(relative);
+    entry.push(b'\n');
 }
 
 #[cfg(test)]

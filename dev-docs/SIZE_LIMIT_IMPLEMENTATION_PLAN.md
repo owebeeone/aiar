@@ -212,7 +212,10 @@ Expose exact record and header byte lengths from `archive.rs` with no change
 to its output. Add `grouping.rs` (using `collect::find_git_root`) and
 `packing.rs`, matching 1.2 to 1.4. Tests: the GyldanDB fixture packs to the
 same parts, at the default and at 100 KiB, with the same contents as
-Python's.
+Python's. The fixture records each file's part number in both POSIX and
+Windows path order: Windows orders paths without regard to case, in both
+implementations, so mixed-case names can pack differently there (7 files in
+the bare format at 100 KiB). Each platform checks its own order.
 
 ## Phase 2: writing sets
 
