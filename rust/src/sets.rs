@@ -346,6 +346,207 @@ pub fn reserved_header_size(lang: Lang, base_header_size: u64, width: usize, out
     base_header_size + lines.len() as u64 + DESCRIPTION_BUDGET
 }
 
+// --- Discovery and checking (aiar extract) -------------------------------------
+
+/// How much of each candidate is read to recognise it.
+pub const CANDIDATE_BYTES: u64 = 4096;
+/// How much of a present part is read for its `aiar part` and `partial:` lines.
+const HEADER_BYTES: u64 = 65536;
+
+/// The parts of the run part's set found beside it, after checking.
+pub struct Discovery {
+    pub parts: std::collections::BTreeMap<usize, std::path::PathBuf>,
+    pub missing: Vec<usize>,
+    pub errors: usize,
+}
+
+pub fn read_head(path: &Path, size: u64) -> Option<Vec<u8>> {
+    use std::io::Read;
+    let mut data = Vec::new();
+    std::fs::File::open(path).ok()?.take(size).read_to_end(&mut data).ok()?;
+    Some(data)
+}
+
+fn same_content(a: &Path, b: &Path) -> bool {
+    use std::io::Read;
+    let (Ok(mut fa), Ok(mut fb)) = (std::fs::File::open(a), std::fs::File::open(b)) else {
+        return false;
+    };
+    let (mut ba, mut bb) = (vec![0u8; 1 << 20], vec![0u8; 1 << 20]);
+    loop {
+        let (Ok(na), Ok(nb)) = (read_full(&mut fa, &mut ba), read_full(&mut fb, &mut bb)) else {
+            return false;
+        };
+        if ba[..na] != bb[..nb] {
+            return false;
+        }
+        if na == 0 {
+            return true;
+        }
+    }
+    fn read_full(f: &mut std::fs::File, buf: &mut [u8]) -> std::io::Result<usize> {
+        let mut total = 0;
+        while total < buf.len() {
+            let n = f.read(&mut buf[total..])?;
+            if n == 0 {
+                break;
+            }
+            total += n;
+        }
+        Ok(total)
+    }
+}
+
+fn file_name_of(path: &Path) -> String {
+    path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+}
+
+/// `missing part(s) NN, NN of MM (expected <name>, <name>)`.
+pub fn missing_message(missing: &[usize], total: usize, output_name: Option<&str>) -> String {
+    let word = if missing.len() == 1 { "part" } else { "parts" };
+    let numbers: Vec<String> = missing.iter().map(|&n| number(n, total)).collect();
+    let mut text = format!("missing {word} {} of {total}", numbers.join(", "));
+    if let Some(name) = output_name {
+        let names: Vec<String> = missing
+            .iter()
+            .filter_map(|&n| crate::naming::part_name(Path::new(name), n, total).ok())
+            .collect();
+        text += &format!(" (expected {})", names.join(", "));
+    }
+    text
+}
+
+/// Find and check the other parts of `run`'s set in its directory, passing each
+/// message for standard error to `emit` as it is met.
+pub fn discover(run: &Path, own: &SetLine, emit: &mut dyn FnMut(String), utf16: bool, partial: bool) -> Discovery {
+    use std::collections::{BTreeMap, BTreeSet};
+    let directory = run.parent().map(Path::to_path_buf).unwrap_or_else(|| std::path::PathBuf::from("."));
+    let run_name = run.file_name().map(crate::paths::os_bytes).unwrap_or_default();
+    let mut candidates: BTreeMap<usize, Vec<std::path::PathBuf>> = BTreeMap::new();
+    candidates.insert(own.number, vec![run.to_path_buf()]);
+    let mut errors = 0;
+    let mut other_ids: BTreeSet<String> = BTreeSet::new();
+    let mut other_parts = 0;
+    let mut names: Vec<Vec<u8>> = std::fs::read_dir(&directory)
+        .map(|entries| entries.filter_map(|e| e.ok()).map(|e| crate::paths::os_bytes(&e.file_name())).collect())
+        .unwrap_or_default();
+    names.sort();
+    for raw in names {
+        if raw == run_name {
+            continue;
+        }
+        let path = directory.join(crate::paths::path_from_bytes(&raw));
+        let name = file_name_of(&path);
+        let regular = std::fs::symlink_metadata(&path).map(|m| m.file_type().is_file()).unwrap_or(false);
+        if !regular {
+            continue;
+        }
+        let Some(data) = read_head(&path, CANDIDATE_BYTES) else {
+            continue;
+        };
+        if is_utf16(&data) && !utf16 {
+            emit(format!("{name}: UTF-16, re-save as UTF-8 or use aiar extract"));
+            continue;
+        }
+        let found = match read_set_line(&data, utf16) {
+            Recognised::Part(found) => found,
+            Recognised::Malformed => {
+                emit(format!("{name}: malformed set line, ignored"));
+                continue;
+            }
+            Recognised::None => continue,
+        };
+        if found.set_id != own.set_id {
+            other_ids.insert(found.set_id);
+            other_parts += 1;
+            continue;
+        }
+        if found.lang != own.lang {
+            emit(format!("Error: {name} is a part of this set in another format"));
+            errors += 1;
+            continue;
+        }
+        if found.total != own.total {
+            emit(format!("Error: {name} says this set has {} parts, not {}", found.total, own.total));
+            errors += 1;
+            continue;
+        }
+        candidates.entry(found.number).or_default().push(path);
+    }
+
+    let total = own.total;
+    let mut parts = BTreeMap::new();
+    for (n, files) in candidates {
+        let first = files[0].clone();
+        for other in &files[1..] {
+            let (a, b) = (file_name_of(&first), file_name_of(other));
+            if same_content(&first, other) {
+                emit(format!("{a} and {b} are identical copies of part {}; using {a}", number(n, total)));
+            } else {
+                emit(format!("Error: {a} and {b} are different files for part {}", number(n, total)));
+                errors += 1;
+            }
+        }
+        parts.insert(n, first);
+    }
+    if other_parts > 0 {
+        let word_parts = if other_parts == 1 { "part" } else { "parts" };
+        let word_sets = if other_ids.len() == 1 { "set" } else { "sets" };
+        emit(format!("ignored {other_parts} {word_parts} of {} other {word_sets}", other_ids.len()));
+    }
+
+    let head = read_head(run, HEADER_BYTES).unwrap_or_default();
+    let output_name = read_part_line(&head, own).map(|p| String::from_utf8_lossy(&p.output_name).into_owned());
+    let missing: Vec<usize> = (1..=total).filter(|n| !parts.contains_key(n)).collect();
+    if !missing.is_empty() {
+        let prefix = if partial { "Warning: " } else { "Error: " };
+        emit(format!("{prefix}{}", missing_message(&missing, total, output_name.as_deref())));
+    }
+    Discovery { parts, missing, errors }
+}
+
+/// The groups in a part's `partial:` line, with the other parts each is in.
+fn partial_groups(path: &Path, lang: Lang) -> Vec<(String, Vec<usize>)> {
+    let head = read_head(path, HEADER_BYTES).unwrap_or_default();
+    let head = head.strip_prefix(BOM_UTF8).unwrap_or(&head);
+    let text = String::from_utf8_lossy(head);
+    let prefix = format!("{}partial: ", comment_prefix(lang));
+    let item = regex::Regex::new(r"(.+?) \(also in parts? ([0-9, -]+)\)(?: |$)").expect("item regex");
+    for raw in text.split('\n').skip(2) {
+        let line = raw.strip_suffix('\r').unwrap_or(raw);
+        let Some(mut body) = line.strip_prefix(prefix.as_str()) else {
+            continue;
+        };
+        body = body.strip_suffix(tail(lang)).filter(|_| !tail(lang).is_empty()).unwrap_or(body);
+        let mut groups = Vec::new();
+        for caps in item.captures_iter(body) {
+            let mut numbers = Vec::new();
+            for piece in caps[2].split(", ") {
+                let (a, b) = piece.split_once('-').unwrap_or((piece, piece));
+                if let (Ok(a), Ok(b)) = (a.parse::<usize>(), b.parse::<usize>()) {
+                    numbers.extend(a..=b);
+                }
+            }
+            groups.push((caps[1].to_string(), numbers));
+        }
+        return groups;
+    }
+    Vec::new()
+}
+
+/// Groups named in a present part's `partial:` line that reach into a missing part.
+pub fn incomplete_groups(parts: &std::collections::BTreeMap<usize, std::path::PathBuf>, missing: &[usize], lang: Lang) -> Vec<String> {
+    let mut names: Vec<String> = Vec::new();
+    for path in parts.values() {
+        for (name, others) in partial_groups(path, lang) {
+            if others.iter().any(|n| missing.contains(n)) && !names.contains(&name) {
+                names.push(name);
+            }
+        }
+    }
+    names
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

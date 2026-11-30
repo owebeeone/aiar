@@ -93,6 +93,12 @@ enum Command {
         /// Print filenames as they are extracted.
         #[arg(short, long)]
         verbose: bool,
+        /// For a part of a set, extract only this file, without looking for the other parts.
+        #[arg(long, conflicts_with = "partial")]
+        this_part: bool,
+        /// For a part of a set with parts missing, extract the parts present (status 3).
+        #[arg(long)]
+        partial: bool,
     },
 }
 
@@ -319,6 +325,55 @@ cfg_if::cfg_if! {
     }
 }
 
+/// `aiar extract`: one archive, or the whole set a part belongs to. Returns the status.
+fn extract_command(file: &Path, opts: &extract::ExtractOptions, this_part: bool, partial: bool) -> Result<u8, String> {
+    let run = resolve(file);
+    let head = sets::read_head(&run, sets::CANDIDATE_BYTES).ok_or_else(|| format!("cannot read '{}'", file.display()))?;
+    let own = match sets::read_set_line(&head, true) {
+        sets::Recognised::Malformed => {
+            let name = run.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            eprintln!("Error: {name}: malformed set line");
+            return Ok(1);
+        }
+        sets::Recognised::Part(own) if !this_part => own,
+        _ => {
+            extract::extract_aiar(&run, opts)?;
+            if !opts.test_mode {
+                println!("Extraction complete.");
+            }
+            return Ok(0);
+        }
+    };
+    let mut emit = |message: String| eprintln!("{message}");
+    let found = sets::discover(&run, &own, &mut emit, true, partial);
+    let width = own.total.to_string().len();
+    if opts.test_mode {
+        for (n, part) in &found.parts {
+            let name = part.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            println!("part {n:0width$} of {}: {name}", own.total);
+            extract::extract_aiar(part, opts)?;
+        }
+        return Ok(if found.errors > 0 || !found.missing.is_empty() { 1 } else { 0 });
+    }
+    if found.errors > 0 || (!found.missing.is_empty() && !partial) {
+        eprintln!("Nothing was extracted.");
+        return Ok(1);
+    }
+    for part in found.parts.values() {
+        extract::extract_aiar(part, opts)?;
+    }
+    if !found.missing.is_empty() {
+        let groups = sets::incomplete_groups(&found.parts, &found.missing, own.lang);
+        if !groups.is_empty() {
+            eprintln!("Warning: incomplete groups: {}", groups.join(" "));
+        }
+        println!("Extraction incomplete: {} of {} parts.", found.parts.len(), own.total);
+        return Ok(3);
+    }
+    println!("Extraction complete.");
+    Ok(0)
+}
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
     match cli.command {
@@ -329,7 +384,7 @@ fn main() -> ExitCode {
         Some(Command::Create { paths, output, no_gitignore, binary_all, lang, include, exclude, max_size, verbose }) => {
             create(CreateArgs { paths, output, no_gitignore, binary_all, lang, include, exclude, max_size, verbose })
         }
-        Some(Command::Extract { aiar_file, test, directory, include, exclude, verbose }) => {
+        Some(Command::Extract { aiar_file, test, directory, include, exclude, verbose, this_part, partial }) => {
             let opts = extract::ExtractOptions {
                 test_mode: test,
                 output_dir: directory,
@@ -337,13 +392,8 @@ fn main() -> ExitCode {
                 exclude: parse_patterns(&exclude).iter().map(|p| fnmatch_regex(p)).collect(),
                 verbose,
             };
-            match extract::extract_aiar(Path::new(&aiar_file), &opts) {
-                Ok(_) => {
-                    if !test {
-                        println!("Extraction complete.");
-                    }
-                    ExitCode::SUCCESS
-                }
+            match extract_command(Path::new(&aiar_file), &opts, this_part, partial) {
+                Ok(code) => ExitCode::from(code),
                 Err(e) => {
                     eprintln!("Error extracting aiar file: {e}");
                     ExitCode::from(1)
