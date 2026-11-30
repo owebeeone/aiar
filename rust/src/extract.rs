@@ -128,16 +128,15 @@ pub fn extract_aiar(aiar_file: &Path, opts: &ExtractOptions) -> Result<Vec<Strin
     let escaped_sep = escaped_sep.as_str();
 
     let has = |needle: &[u8]| contains(&content, needle);
-    let hash_sep = [b"# ".as_slice(), &separator].concat();
     let slash_sep = [b"// ".as_slice(), &separator].concat();
-    let is_python = has(&hash_sep) && has(b"def extract_all():");
     let is_nodejs = has(&slash_sep);
-    let is_powershell = has(b"$SEPARATOR=") || (has(&hash_sep) && has(b"function Extract-All"));
+    // Python and PowerShell records start with "# " and the separator.
+    let is_hash = Regex::new(&format!(r"(?m-u)^# {escaped_sep}[tb]:")).unwrap().is_match(&content);
 
     // Commented formats: the optional part of the prefix is only its trailing space.
     let (prefix_re, uncomment) = if is_nodejs {
         ("// ?", Some(Regex::new(r"(?m-u)^// ?").unwrap()))
-    } else if is_python || is_powershell {
+    } else if is_hash {
         ("# ?", Some(Regex::new(r"(?m-u)^# ?").unwrap()))
     } else {
         ("", None)

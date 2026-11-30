@@ -71,7 +71,7 @@ ROWS = {
     "powershell": ("powershell", ".ps1", lambda part: [_powershell() or "pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(part)]),
 }
 # Rows whose extractor supports sets so far (Steps 3.1 to 3.5 and R3.1).
-ENABLED = {"aiar-py", "bash"}
+ENABLED = {"aiar-py", "bash", "python"}
 AVAILABLE = {
     "aiar-py": True,
     "aiar-rs": _rust_bin() is not None,
@@ -271,10 +271,18 @@ class SetExtractionBase:
         for name, convert in (("crlf", lambda d: d.replace(b"\n", b"\r\n")),
                               ("bom", lambda d: b"\xef\xbb\xbf" + d.replace(b"\n", b"\r\n"))):
             with self.subTest(name):
+                parts = self.parts
+                if name == "bom" and self.lang == "py":
+                    # Python refuses a source file with a BOM and a latin-1 coding line,
+                    # which a set with non-UTF-8 text needs; a UTF-8 set is tested instead.
+                    for rel in SOURCE:
+                        if rel.startswith("gamma/"):
+                            (self.src / rel).write_bytes(SOURCE[rel].decode("latin-1").encode("utf-8"))
+                    parts = self.make_set("utf8" + self.suffix, where=self.temp / "utf8")
                 folder = self.temp / name
                 folder.mkdir()
                 copies = []
-                for p in self.parts:
+                for p in parts:
                     copy = folder / p.name
                     copy.write_bytes(convert(p.read_bytes()))
                     copies.append(copy)

@@ -460,6 +460,12 @@ Regenerate the Rust templates. Enable the bash row of the conformance suite.
 As 3.2, using `__file__` and Python 3.9 only. Regenerate the Rust templates.
 Enable its row.
 
+Limitation found in this step: Python will not run a source file that starts
+with a UTF-8 BOM and declares latin-1, which a Python part needs when the set
+holds text that is not UTF-8 ("SyntaxError: encoding problem"). Such a part
+with a BOM added in transit cannot run as a script; `aiar extract` still reads
+it. The conformance test checks the BOM case for this row with a UTF-8 set.
+
 ### Step 3.4: Node.js self-extractor (~250 LOC)
 
 As 3.2, using `__filename`, with `//` set lines. Regenerate the Rust

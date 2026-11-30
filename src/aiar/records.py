@@ -118,7 +118,11 @@ def _render_template(lang: str, separator: str, variant: HeaderVariant) -> str:
     slot = PART_HEADER_SLOT
     if lang == "py":
         coding_line = "# -*- coding: latin-1 -*-" if variant.latin1 else ""
-        return t.AIAR_PYTHON_HEADER.format(separator=separator, coding_line=coding_line, part_header=slot)
+        return (
+            t.AIAR_PYTHON_HEADER.replace("{coding_line}", coding_line)
+            .replace("{part_header}", slot)
+            .replace("{separator}", separator)
+        )
     if lang == "nodejs":
         return t.NODE_JS_HEADER.format(separator=separator, part_header=slot)
     if lang == "powershell":
