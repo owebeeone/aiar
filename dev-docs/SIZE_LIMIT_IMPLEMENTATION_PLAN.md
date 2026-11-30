@@ -581,6 +581,23 @@ steps are 3.1 (~500 lines) and R1.2 (~400 lines).
   display differs. Suggested change: compare and print with
   `paths::python_str_key` and raw bytes. Not a blocker; needs separate
   authorisation.
+- **Release checks on macOS** (found in Step 4.2). `gearu.toml` runs the
+  whole Python suite as its release check. On the MacBook,
+  `aiar_base_test.py::test_find_files_to_archive_respects_gitignore` fails,
+  as it did before this work (it passes on Windows, WSL and zt-rpi; likely
+  the `/var` to `/private/var` symbolic link). Impact: `gearu release` run on
+  the MacBook would stop at its check. Suggested change: resolve the test's
+  temporary directory. Blocks a release only if it is run on macOS.
+- **gearu version for the Rust line** (found in Step 4.2). `rust/gearu.toml`
+  is used with `gearu --config`, which the installed gearu 0.2.0 does not
+  have, so `gearu plan --config rust/gearu.toml 0.3.0` could not be run here.
+  The Python line's `gearu plan --bump minor` reports 0.2.0 to 0.3.0 with no
+  problems. Suggested step: upgrade gearu (`uv tool upgrade gearu`) before
+  planning the Rust release.
+- **PowerShell 7 not covered** (Phase 3 gate). The PowerShell row ran on
+  Windows PowerShell 5.1 on zt-dabeest; no test host has PowerShell 7
+  (`pwsh`), so the PowerShell 7 half of Step 3.5 is untested. zt-magenta, or
+  installing `pwsh` on a test host, would cover it.
 - **From the design reviews, recorded there and not changed here:** the bash
   extractor has no path-traversal check and the Node.js and PowerShell
   extractors compare string prefixes; the Python self-extractor fails to
