@@ -569,7 +569,18 @@ steps are 3.1 (~500 lines) and R1.2 (~400 lines).
   Impact: a latent risk of exactly that failure on edits; no current defect.
   Suggested change: move each pair into a `cfg_if!` block or a `platform`
   module. It does not block this plan. Steps that touch these functions should
-  apply the rule to them; the rest needs separate authorisation.
+  apply the rule to them; the rest needs separate authorisation. Update: Step R2.4
+  moved `make_executable` into a `cfg_if!` block; the `paths.rs` pairs remain.
+- **Names that are not valid UTF-8 in the Rust port** (found in Steps R2.1
+  and Phase 3). `paths::python_path_cmp` compares components through a lossy
+  conversion, so two names that differ only in invalid bytes compare equal,
+  and `-v` prints such a name with U+FFFD where Python's standard error shows
+  `\udcXX`. Header names, group names and set contents are byte-identical
+  (the parity test checks a name with a lone 0x85 byte on Linux). Impact:
+  ordering or de-duplication of such names could differ from Python; the
+  display differs. Suggested change: compare and print with
+  `paths::python_str_key` and raw bytes. Not a blocker; needs separate
+  authorisation.
 - **From the design reviews, recorded there and not changed here:** the bash
   extractor has no path-traversal check and the Node.js and PowerShell
   extractors compare string prefixes; the Python self-extractor fails to

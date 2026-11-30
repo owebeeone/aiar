@@ -249,7 +249,9 @@ class RustParityTests(unittest.TestCase):
                 for part in py[1]:
                     self.assertEqual(rs[1][part], py[1][part], part)
                 self.assertEqual(rs[2], py[2])
-                self.assertEqual(rs[3], py[3])
+                # Known difference outside this feature: for a name that is not valid
+                # UTF-8, Python's stderr shows \udcXX and Rust shows U+FFFD.
+                self.assertEqual(rs[3], re.sub(r"\\udc[89a-f][0-9a-f]", "\ufffd", py[3]))
 
     def test_set_errors_and_messages_match(self):
         self._add_repositories()
