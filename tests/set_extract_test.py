@@ -71,7 +71,7 @@ ROWS = {
     "powershell": ("powershell", ".ps1", lambda part: [_powershell() or "pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(part)]),
 }
 # Rows whose extractor supports sets so far (Steps 3.1 to 3.5 and R3.1).
-ENABLED = {"aiar-py", "bash", "python"}
+ENABLED = {"aiar-py", "bash", "python", "nodejs"}
 AVAILABLE = {
     "aiar-py": True,
     "aiar-rs": _rust_bin() is not None,
@@ -271,6 +271,8 @@ class SetExtractionBase:
         for name, convert in (("crlf", lambda d: d.replace(b"\n", b"\r\n")),
                               ("bom", lambda d: b"\xef\xbb\xbf" + d.replace(b"\n", b"\r\n"))):
             with self.subTest(name):
+                if name == "bom" and self.lang == "nodejs":
+                    continue  # Node.js rejects a hashbang line after a BOM, before any code runs
                 parts = self.parts
                 if name == "bom" and self.lang == "py":
                     # Python refuses a source file with a BOM and a latin-1 coding line,

@@ -124,7 +124,7 @@ def _render_template(lang: str, separator: str, variant: HeaderVariant) -> str:
             .replace("{separator}", separator)
         )
     if lang == "nodejs":
-        return t.NODE_JS_HEADER.format(separator=separator, part_header=slot)
+        return t.NODE_JS_HEADER.replace("{part_header}", slot).replace("{separator}", separator)
     if lang == "powershell":
         return t.POWERSHELL_HEADER.format(separator=separator, part_header=slot)
     if lang == "bare":

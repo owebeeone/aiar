@@ -471,6 +471,13 @@ it. The conformance test checks the BOM case for this row with a UTF-8 set.
 As 3.2, using `__filename`, with `//` set lines. Regenerate the Rust
 templates. Enable its row.
 
+Limitation found in this step: Node.js (checked with v22.19.0) rejects a
+file whose `#!` line follows a UTF-8 BOM ("SyntaxError: Invalid or unexpected
+token"), before any of the extractor runs. This was already true of 0.2's
+single Node.js archives. A Node.js part with a BOM added in transit cannot
+run as a script; `aiar extract` still reads it. The conformance test skips
+the BOM case for this row and keeps the CRLF case.
+
 ### Step 3.5: PowerShell self-extractor (~250 LOC)
 
 As 3.2, using `$PSCommandPath`, on Windows PowerShell 5.1 and PowerShell 7.
