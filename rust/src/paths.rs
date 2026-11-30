@@ -96,6 +96,29 @@ impl Ord for PathKey {
     }
 }
 
+/// The order of Python `str` for a name read with `surrogateescape`: code points,
+/// with each byte that is not part of valid UTF-8 as U+DC80..U+DCFF.
+pub fn python_str_key(bytes: &[u8]) -> Vec<u32> {
+    let mut key = Vec::with_capacity(bytes.len());
+    let mut rest = bytes;
+    while !rest.is_empty() {
+        match std::str::from_utf8(rest) {
+            Ok(valid) => {
+                key.extend(valid.chars().map(u32::from));
+                break;
+            }
+            Err(e) => {
+                let (valid, after) = rest.split_at(e.valid_up_to());
+                key.extend(std::str::from_utf8(valid).unwrap_or_default().chars().map(u32::from));
+                let bad = e.error_len().unwrap_or(after.len());
+                key.extend(after[..bad].iter().map(|&b| 0xDC00 + u32::from(b)));
+                rest = &after[bad..];
+            }
+        }
+    }
+    key
+}
+
 /// True if `ancestor` is `path` or one of its parents (Python `p == a or a in p.parents`).
 pub fn is_within(path: &Path, ancestor: &Path) -> bool {
     let p = components(path);

@@ -5,9 +5,6 @@
 //! to zero, or `unlimited`, means no limit. Decimal units, fractions and
 //! negative numbers are rejected.
 
-// The CLI uses this from Phase 2 of the size-limit plan.
-#![allow(dead_code)]
-
 pub const DEFAULT_MAX_SIZE: u64 = 512 * 1024;
 
 pub const ACCEPTED_FORMS: &str = "a whole number of bytes, optionally followed by B, K, KiB, M, MiB, G or GiB \

@@ -5,15 +5,17 @@
 
 mod archive;
 mod collect;
+mod creating;
 mod extract;
 mod grouping;
 mod naming;
+mod output;
 mod packing;
 mod paths;
+mod sets;
 mod sizes;
 
 use std::collections::BTreeMap;
-use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -61,7 +63,14 @@ enum Command {
         /// Exclude files matching pattern(s). Repeatable; comma-separated lists allowed.
         #[arg(long)]
         exclude: Vec<String>,
-        /// Print filenames as they are added to the archive.
+        /// Largest size of each output file, extractor included (default: 512KiB).
+        /// A whole number of bytes, optionally followed by B, K, KiB, M, MiB, G or GiB.
+        /// 0 or 'unlimited' writes one file however large. Output that does not fit
+        /// is written as a set of parts in the directory <-o>.parts; a file larger
+        /// than the limit gets a part of its own.
+        #[arg(long, value_name = "SIZE")]
+        max_size: Option<String>,
+        /// Print filenames as they are added, and a summary of each part.
         #[arg(short, long)]
         verbose: bool,
     },
@@ -101,6 +110,7 @@ struct CreateArgs {
     lang: Option<String>,
     include: Vec<String>,
     exclude: Vec<String>,
+    max_size: Option<String>,
     verbose: bool,
 }
 
@@ -109,6 +119,14 @@ fn has_magic(p: &str) -> bool {
 }
 
 fn create(args: CreateArgs) -> ExitCode {
+    let limit = match &args.max_size {
+        None => Some(sizes::DEFAULT_MAX_SIZE),
+        Some(text) => match sizes::parse_size(text) {
+            Ok(limit) => limit,
+            Err(e) => usage_error(format!("--max-size: {e}")),
+        },
+    };
+
     // Expand wildcards ourselves (PowerShell and cmd don't) and reject missing paths.
     let mut resolved_paths: Vec<PathBuf> = Vec::new();
     let mut globbed_files: Vec<PathBuf> = Vec::new();
@@ -175,9 +193,11 @@ fn create(args: CreateArgs) -> ExitCode {
         }
     }
 
-    // Never archive the output file itself
+    // Never archive our own output: the output file, its parts directory, and
+    // their .new-/.old- siblings (e.g. from a previous run into the same tree)
     if let Some(out) = &args.output {
-        unique.remove(&PathKey(resolve_nonstrict(Path::new(out))));
+        let own = resolve_nonstrict(Path::new(out));
+        unique.retain(|_, f| !creating::is_own_output(f, &own));
     }
 
     let include: Vec<_> = parse_patterns(&args.include).iter().map(|p| fnmatch_regex(p)).collect();
@@ -204,39 +224,100 @@ fn create(args: CreateArgs) -> ExitCode {
         .or_else(|| args.output.as_deref().and_then(Lang::from_extension))
         .unwrap_or(Lang::Bash);
 
-    let mut buf = Vec::new();
-    if let Err(e) = archive::write_archive(&mut buf, &files, &base_dir, lang, args.binary_all, args.verbose) {
-        eprintln!("Error: {e}");
-        return ExitCode::from(1);
-    }
+    write_created(&args, &files, &resolved_paths, &base_dir, lang, limit)
+}
 
-    match &args.output {
-        Some(out) => {
-            if let Err(e) = fs::write(out, &buf) {
-                eprintln!("Error: cannot write '{out}': {e}");
-                return ExitCode::from(1);
-            }
-            println!("aiar script created at '{out}'");
-            make_executable(Path::new(out));
+/// Render and write the output of `aiar create`.
+fn write_created(
+    args: &CreateArgs,
+    files: &[PathBuf],
+    operands: &[PathBuf],
+    base_dir: &Path,
+    lang: Lang,
+    limit: Option<u64>,
+) -> ExitCode {
+    let mut log = |message: String| eprintln!("{message}");
+    let set_id = uuid::Uuid::new_v4().to_string();
+    let request = creating::Request {
+        files,
+        operands,
+        base_dir,
+        lang,
+        binary_all: args.binary_all,
+        limit,
+        output: args.output.as_deref(),
+        verbose: args.verbose,
+        set_id: &set_id,
+    };
+    let rendered = match creating::render_output(&request, &mut log) {
+        Ok(rendered) => rendered,
+        Err(e) => {
+            eprintln!("Error: {e}");
+            return ExitCode::from(1);
         }
-        None => {
-            let mut stdout = io::stdout().lock();
-            if stdout.write_all(&buf).and_then(|_| stdout.flush()).is_err() {
-                return ExitCode::from(1);
+    };
+    let Some(out) = &args.output else {
+        let Some(single) = &rendered.single else {
+            eprintln!(
+                "Error: the archive needs {} parts of at most {} bytes; \
+                 use -o to write them as a set, or --max-size unlimited for one file.",
+                rendered.plan.parts.len(),
+                limit.unwrap_or(0)
+            );
+            return ExitCode::from(1);
+        };
+        for warning in &rendered.warnings {
+            eprintln!("{warning}");
+        }
+        let mut stdout = io::stdout().lock();
+        if stdout.write_all(single).and_then(|_| stdout.flush()).is_err() {
+            return ExitCode::from(1);
+        }
+        return ExitCode::SUCCESS;
+    };
+
+    let new = match &rendered.single {
+        Some(single) => output::NewOutput::Single(single.clone()),
+        None => output::NewOutput::Parts(rendered.parts.clone()),
+    };
+    let mut warn = |message: String| eprintln!("{message}");
+    let place = match output::replace_output(Path::new(out), &set_id, &new, &mut output::RealOps, &mut warn) {
+        Ok(place) => place,
+        Err(e) => {
+            eprintln!("Error: {e}");
+            return ExitCode::from(1);
+        }
+    };
+    for warning in &rendered.warnings {
+        eprintln!("{warning}");
+    }
+    if rendered.single.is_some() {
+        make_executable(&place);
+        println!("aiar script created at '{out}'");
+    } else {
+        for (name, _) in &rendered.parts {
+            make_executable(&place.join(name));
+        }
+        println!("aiar set created at '{out}.parts' ({} parts)", rendered.parts.len());
+        if args.verbose {
+            for line in &rendered.summary {
+                eprintln!("{line}");
             }
         }
     }
     ExitCode::SUCCESS
 }
 
-#[cfg(unix)]
-fn make_executable(path: &Path) {
-    use std::os::unix::fs::PermissionsExt;
-    let _ = fs::set_permissions(path, fs::Permissions::from_mode(0o755));
+cfg_if::cfg_if! {
+    if #[cfg(unix)] {
+        fn make_executable(path: &Path) {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755));
+        }
+    } else {
+        fn make_executable(_path: &Path) {}
+    }
 }
-
-#[cfg(not(unix))]
-fn make_executable(_path: &Path) {}
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
@@ -245,8 +326,8 @@ fn main() -> ExitCode {
             let _ = Cli::command().print_help();
             ExitCode::SUCCESS
         }
-        Some(Command::Create { paths, output, no_gitignore, binary_all, lang, include, exclude, verbose }) => {
-            create(CreateArgs { paths, output, no_gitignore, binary_all, lang, include, exclude, verbose })
+        Some(Command::Create { paths, output, no_gitignore, binary_all, lang, include, exclude, max_size, verbose }) => {
+            create(CreateArgs { paths, output, no_gitignore, binary_all, lang, include, exclude, max_size, verbose })
         }
         Some(Command::Extract { aiar_file, test, directory, include, exclude, verbose }) => {
             let opts = extract::ExtractOptions {

@@ -12,14 +12,11 @@
 //!    gets a part of its own that nothing else joins.
 //! 4. A packing result of one part is written as one file.
 
-// The CLI uses this from Phase 2 of the size-limit plan.
-#![allow(dead_code)]
-
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
 use crate::grouping::Group;
-use crate::paths::{is_within, python_path_cmp, python_path_eq, PathKey};
+use crate::paths::{is_within, python_path_cmp, python_path_eq, python_str_key, PathKey};
 
 /// The bytes reserved for the `complete:`, `partial:` and `over limit:` header lines.
 pub const DESCRIPTION_BUDGET: u64 = 1024;
@@ -27,7 +24,7 @@ pub const DESCRIPTION_BUDGET: u64 = 1024;
 /// Files that are always placed in the same part.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Unit {
-    pub group: String,
+    pub group: Vec<u8>,
     pub files: Vec<PathBuf>,
     pub size: u64,
 }
@@ -75,15 +72,18 @@ pub struct Plan {
 }
 
 /// A group partial in a part, with the other parts it is in.
-pub type Partial = (String, Vec<usize>);
+pub type Partial = (Vec<u8>, Vec<usize>);
 
 impl Plan {
     /// The groups complete in part `number`, and the partial ones with their other parts.
-    pub fn groups_in(&self, number: usize) -> (Vec<String>, Vec<Partial>) {
-        let mut wherein: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
+    ///
+    /// Groups are in Python `str` order of their names.
+    pub fn groups_in(&self, number: usize) -> (Vec<Vec<u8>>, Vec<Partial>) {
+        let mut wherein: BTreeMap<(Vec<u32>, &[u8]), Vec<usize>> = BTreeMap::new();
         for part in &self.parts {
             for unit in &part.units {
-                let numbers = wherein.entry(unit.group.as_str()).or_default();
+                let key = (python_str_key(&unit.group), unit.group.as_slice());
+                let numbers = wherein.entry(key).or_default();
                 if !numbers.contains(&part.number) {
                     numbers.push(part.number);
                 }
@@ -91,15 +91,15 @@ impl Plan {
         }
         let mut complete = Vec::new();
         let mut partial = Vec::new();
-        for (group, mut numbers) in wherein {
+        for ((_, group), mut numbers) in wherein {
             numbers.sort_unstable();
             if !numbers.contains(&number) {
                 continue;
             }
             if numbers == [number] {
-                complete.push(group.to_string());
+                complete.push(group.to_vec());
             } else {
-                partial.push((group.to_string(), numbers.into_iter().filter(|&n| n != number).collect()));
+                partial.push((group.to_vec(), numbers.into_iter().filter(|&n| n != number).collect()));
             }
         }
         (complete, partial)
@@ -165,7 +165,11 @@ pub fn make_units(group: &Group, record_sizes: &HashMap<PathBuf, u64>, capacity:
     let root_is_file = files.iter().any(|f| python_path_eq(f, &group.root));
     let start = if root_is_file { group.root.parent().unwrap_or(&group.root) } else { &group.root };
     if files.iter().any(|f| !is_within(f, start) || python_path_eq(f, start)) {
-        return Err(format!("group '{}' has files outside its root {}", group.name, group.root.display()));
+        return Err(format!(
+            "group '{}' has files outside its root {}",
+            String::from_utf8_lossy(&group.name),
+            group.root.display()
+        ));
     }
     Ok(divide(start, files, capacity, &size_of, &unit))
 }
@@ -276,7 +280,7 @@ mod tests {
         }
         let mut paths: Vec<PathBuf> = files.keys().cloned().collect();
         paths.sort_by(|a, b| python_path_cmp(a, b));
-        (Group { root: root().join(name), name: name.to_string(), files: paths }, files)
+        (Group { root: root().join(name), name: name.as_bytes().to_vec(), files: paths }, files)
     }
 
     fn plan_of(gs: &[(Group, HashMap<PathBuf, u64>)], limit: Option<u64>, single_header: u64, set_header: u64) -> Plan {
@@ -364,8 +368,9 @@ mod tests {
     #[test]
     fn first_fit_fills_earlier_parts() {
         let plan = plan_default(&[group("a", &[("f", 700)]), group("b", &[("f", 500)]), group("c", &[("f", 100)])], 1000);
-        let layout: Vec<Vec<&str>> = plan.parts.iter().map(|p| p.units.iter().map(|u| u.group.as_str()).collect()).collect();
-        assert_eq!(layout, [vec!["a", "c"], vec!["b"]]);
+        let layout: Vec<Vec<&[u8]>> =
+            plan.parts.iter().map(|p| p.units.iter().map(|u| u.group.as_slice()).collect()).collect();
+        assert_eq!(layout, [vec![&b"a"[..], b"c"], vec![b"b"]]);
     }
 
     #[test]
@@ -404,10 +409,10 @@ mod tests {
             let (complete, partial) = plan.groups_in(p.number);
             for (name, others) in partial {
                 seen_partial = true;
-                assert_eq!(name, "a");
+                assert_eq!(name, b"a");
                 assert!(!others.contains(&p.number) && !others.is_empty());
             }
-            assert!(!complete.contains(&"a".to_string()));
+            assert!(!complete.contains(&b"a".to_vec()));
         }
         assert!(seen_partial);
     }
@@ -479,7 +484,7 @@ mod tests {
             .into_iter()
             .map(|(name, mut files)| {
                 files.sort_by(|a, b| python_path_cmp(a, b));
-                Group { root: gyldan_root.join(&name), name, files }
+                Group { root: gyldan_root.join(&name), name: name.into_bytes(), files }
             })
             .collect();
         let any = |key: &str| files.iter().any(|f| f[key].as_bool().unwrap());

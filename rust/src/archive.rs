@@ -2,7 +2,7 @@
 //! (apart from the random separator UUID).
 
 use std::fs;
-use std::io::{self, Write};
+use std::io;
 use std::path::{Path, PathBuf};
 
 use base64::engine::general_purpose::STANDARD;
@@ -129,21 +129,6 @@ pub fn render_header(lang: Lang, separator: &str, variant: HeaderVariant, part_h
     template.replace(PLACEHOLDER, separator).replace(PART_HEADER_SLOT, part_header).into_bytes()
 }
 
-/// Write an archive of `files` (already sorted and de-duplicated) to `out`.
-pub fn write_archive(
-    out: &mut dyn Write,
-    files: &[PathBuf],
-    base_dir: &Path,
-    lang: Lang,
-    binary_all: bool,
-    verbose: bool,
-) -> io::Result<()> {
-    let separator = new_separator();
-    let variant = HeaderVariant::for_files(files, lang, binary_all);
-    out.write_all(&render_header(lang, &separator, variant, ""))?;
-    write_records(out, files, base_dir, &separator, lang, binary_all, verbose)
-}
-
 /// Why a record could not be rendered; the writer skips it with a warning.
 #[derive(Debug)]
 pub enum RecordError {
@@ -208,34 +193,6 @@ pub fn render_record(
         entry.push(b'\n');
     }
     Ok(entry)
-}
-
-/// Write the records of `files` in order. A file that cannot be read is
-/// skipped with a warning.
-pub fn write_records(
-    out: &mut dyn Write,
-    files: &[PathBuf],
-    base_dir: &Path,
-    separator: &str,
-    lang: Lang,
-    binary_all: bool,
-    verbose: bool,
-) -> io::Result<()> {
-    for filepath in files {
-        if verbose {
-            if let Some(relative) = posix_relative(filepath, base_dir) {
-                // stderr, so verbose output never ends up inside an archive written to stdout
-                eprintln!("Adding: {}", String::from_utf8_lossy(&relative));
-            }
-        }
-        match render_record(filepath, base_dir, separator, lang, binary_all) {
-            Ok(entry) => out.write_all(&entry)?,
-            Err(e) => {
-                eprintln!("Warning: Could not read file '{}'. Skipping. Error: {}", filepath.display(), e);
-            }
-        }
-    }
-    Ok(())
 }
 
 fn push_marker(entry: &mut Vec<u8>, prefix: &[u8], separator: &str, kind: u8, relative: &[u8]) {

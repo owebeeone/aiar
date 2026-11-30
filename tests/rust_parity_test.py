@@ -202,6 +202,85 @@ class RustParityTests(unittest.TestCase):
             self.assertNotIn(b":t:src/out.aiar", (self.proj / "src" / "out.aiar").read_bytes())
             (self.proj / "src" / "out.aiar").unlink()
 
+    # --- size-limited sets ---
+
+    def _add_repositories(self):
+        """Three more repositories with enough text to need several parts."""
+        for repo in ("alpha", "beta", "gamma"):
+            (self.proj / repo / ".git").mkdir(parents=True)
+            for i in range(4):
+                f = self.proj / repo / "src" / f"m{i}.txt"
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_bytes((f"{repo} {i} " * 120 + "\n").encode())
+        (self.proj / "beta" / "huge.txt").write_bytes(b"h" * 30000 + b"\n")
+        (self.proj / "gamma" / "50%.txt").write_bytes(b"percent\n")
+        try:
+            (self.proj / os.fsdecode(b"gamma/lone\x85byte.txt")).write_bytes(b"lone 0x85\n")
+        except (OSError, UnicodeError):
+            pass  # macOS and Windows file systems refuse names that are not valid UTF-8
+
+    def _set_both(self, name, args):
+        """Write a set named `name` with each implementation; return their results."""
+        results = {}
+        for impl in ("py", "rs"):
+            where = self.out_dir / impl
+            shutil.rmtree(where, ignore_errors=True)
+            where.mkdir()
+            r = self._run(impl, ["create", *args, "-o", str(where / name)], self.proj)
+            directory = where / f"{name}.parts"
+            parts = {}
+            if directory.is_dir():
+                parts = {p.name: UUID_RE.sub(b"UUID", p.read_bytes()) for p in sorted(directory.iterdir())}
+            # Python's console output on Windows ends lines with CRLF; Rust's with LF.
+            text = lambda b: b.decode("utf-8", errors="replace").replace("\r\n", "\n").replace(str(where), "OUT")
+            results[impl] = (r.returncode, parts, text(r.stdout), text(r.stderr))
+        return results
+
+    def test_sets_match(self):
+        self._add_repositories()
+        for name in ("rel.sh", "rel.py", "rel.js", "rel.ps1", "rel.aiar", "rel.sh.txt"):
+            with self.subTest(name=name):
+                res = self._set_both(name, [".", "--max-size", "8000", "-v"])
+                py, rs = res["py"], res["rs"]
+                self.assertEqual(py[0], 0, py[3])
+                self.assertGreater(len(py[1]), 1)
+                self.assertEqual(rs[0], py[0], rs[3])
+                self.assertEqual(sorted(rs[1]), sorted(py[1]))
+                for part in py[1]:
+                    self.assertEqual(rs[1][part], py[1][part], part)
+                self.assertEqual(rs[2], py[2])
+                self.assertEqual(rs[3], py[3])
+
+    def test_set_errors_and_messages_match(self):
+        self._add_repositories()
+        for args in ([".", "--max-size", "8000"], [".", "--max-size", "unlimited"], ["beta/huge.txt", "--max-size", "1k"]):
+            with self.subTest(args=args):
+                outs = {impl: self._run(impl, ["create", *args], self.proj) for impl in ("py", "rs")}
+                self.assertEqual(outs["rs"].returncode, outs["py"].returncode)
+                lf = {impl: r.stderr.replace(b"\r\n", b"\n") for impl, r in outs.items()}
+                self.assertEqual(lf["rs"], lf["py"])
+                self.assertEqual(UUID_RE.sub(b"U", outs["rs"].stdout), UUID_RE.sub(b"U", outs["py"].stdout))
+        for value in ("KB", "1.5M", "-1", "x"):
+            with self.subTest(max_size=value):
+                codes = {impl: self._run(impl, ["create", ".", "--max-size", value], self.proj).returncode
+                         for impl in ("py", "rs")}
+                self.assertEqual(codes, {"py": 2, "rs": 2})
+
+    def test_set_replacement_matches(self):
+        self._add_repositories()
+        for impl in ("py", "rs"):
+            where = self.out_dir / impl
+            where.mkdir(exist_ok=True)
+            out = where / "rel.sh"
+            for args in ([".", "--max-size", "8000"], ["alpha"], [".", "--max-size", "6000"]):
+                r = self._run(impl, ["create", *args, "-o", str(out)], self.proj)
+                self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(sorted(p.name for p in where.iterdir()), ["rel.sh.parts"])
+            (where / "rel.sh.parts" / "stray.txt").write_bytes(b"mine\n")
+            r = self._run(impl, ["create", ".", "-o", str(out)], self.proj)
+            self.assertEqual(r.returncode, 1, impl)
+            self.assertIn(b"stray.txt: no set line", r.stderr)
+
     # --- extraction ---
 
     def _tree(self, root):

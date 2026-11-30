@@ -4,9 +4,6 @@
 //! See "Part names", "A directory for a set" and "Replacing earlier output for
 //! the same `-o`" in dev-docs/SIZE_LIMIT_DESIGN.md.
 
-// The CLI uses this from Phase 2 of the size-limit plan.
-#![allow(dead_code)]
-
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 

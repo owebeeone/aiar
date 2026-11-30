@@ -16,6 +16,7 @@ name = "aiar"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "cfg-if",
  "clap",
  "dunce",
  "glob",

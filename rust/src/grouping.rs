@@ -4,35 +4,33 @@
 //! innermost Git working tree; a file outside any repository belongs to the
 //! group of the command-line path that selected it.
 
-// The CLI uses this from Phase 2 of the size-limit plan.
-#![allow(dead_code)]
-
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
-use crate::paths::{is_within, os_bytes, posix_relative, python_path_cmp, PathKey};
+use crate::paths::{is_within, os_bytes, posix_relative, python_path_cmp, python_str_key, PathKey};
 
 /// Files from one repository (or one operand outside any repository).
 ///
 /// `root` is the absolute root of the group. `name` is its path relative to
-/// the archive's base directory, or "." when the root is at or above it.
+/// the archive's base directory, or "." when the root is at or above it, as
+/// the bytes the records use.
 /// `files` are absolute paths, sorted like Python's `Path`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Group {
     pub root: PathBuf,
-    pub name: String,
+    pub name: Vec<u8>,
     pub files: Vec<PathBuf>,
 }
 
 /// `path` relative to `base_dir` as a POSIX path, or "." at or above it.
-pub fn relative_name(path: &Path, base_dir: &Path) -> String {
+pub fn relative_name(path: &Path, base_dir: &Path) -> Vec<u8> {
     if is_within(base_dir, path) {
-        return ".".to_string();
+        return b".".to_vec();
     }
     match posix_relative(path, base_dir) {
-        Some(rel) => String::from_utf8_lossy(&rel).into_owned(),
+        Some(rel) => rel,
         // Not under the base directory; only its last component is archived.
-        None => path.file_name().map(|n| String::from_utf8_lossy(&os_bytes(n)).into_owned()).unwrap_or_default(),
+        None => path.file_name().map(os_bytes).unwrap_or_default(),
     }
 }
 
@@ -104,7 +102,9 @@ pub fn group_files(files: &[PathBuf], operands: &[PathBuf], base_dir: &Path) -> 
             Group { name: relative_name(&root, base_dir), root, files: paths }
         })
         .collect();
-    groups.sort_by(|a, b| (&a.name, posix_string(&a.root)).cmp(&(&b.name, posix_string(&b.root))));
+    groups.sort_by(|a, b| {
+        (python_str_key(&a.name), posix_string(&a.root)).cmp(&(python_str_key(&b.name), posix_string(&b.root)))
+    });
     groups
 }
 
@@ -146,7 +146,7 @@ mod tests {
                 let mut files: Vec<String> =
                     g.files.iter().map(|f| String::from_utf8(posix_relative(f, root).unwrap()).unwrap()).collect();
                 files.sort();
-                (g.name.clone(), files)
+                (String::from_utf8(g.name.clone()).unwrap(), files)
             })
             .collect()
     }
@@ -206,7 +206,7 @@ mod tests {
         let files = vec![touch(base.join("m.c"))];
         let groups = group_files(&files, std::slice::from_ref(&base), &base);
         assert_eq!(groups.len(), 1);
-        assert_eq!(groups[0].name, ".");
+        assert_eq!(groups[0].name, b".");
         assert_eq!(groups[0].root, t.0);
     }
 
@@ -227,14 +227,14 @@ mod tests {
         let reversed: Vec<PathBuf> = files.iter().rev().cloned().collect();
         let second = group_files(&reversed, &operands, &t.0);
         assert_eq!(first, second);
-        assert_eq!(first.iter().map(|g| g.name.as_str()).collect::<Vec<_>>(), ["a", "b", "c"]);
+        assert_eq!(first.iter().map(|g| g.name.as_slice()).collect::<Vec<_>>(), [b"a", b"b", b"c"]);
     }
 
     #[test]
     fn relative_names() {
         let t = TempDir::new();
-        assert_eq!(relative_name(&t.0, &t.0), ".");
-        assert_eq!(relative_name(t.0.parent().unwrap(), &t.0), ".");
-        assert_eq!(relative_name(&t.0.join("a").join("b"), &t.0), "a/b");
+        assert_eq!(relative_name(&t.0, &t.0), b".");
+        assert_eq!(relative_name(t.0.parent().unwrap(), &t.0), b".");
+        assert_eq!(relative_name(&t.0.join("a").join("b"), &t.0), b"a/b");
     }
 }
