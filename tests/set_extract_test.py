@@ -71,7 +71,7 @@ ROWS = {
     "powershell": ("powershell", ".ps1", lambda part: [_powershell() or "pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(part)]),
 }
 # Rows whose extractor supports sets so far (Steps 3.1 to 3.5 and R3.1).
-ENABLED = {"aiar-py", "bash", "python", "nodejs"}
+ENABLED = {"aiar-py", "bash", "python", "nodejs", "powershell"}
 AVAILABLE = {
     "aiar-py": True,
     "aiar-rs": _rust_bin() is not None,

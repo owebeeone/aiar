@@ -126,7 +126,7 @@ def _render_template(lang: str, separator: str, variant: HeaderVariant) -> str:
     if lang == "nodejs":
         return t.NODE_JS_HEADER.replace("{part_header}", slot).replace("{separator}", separator)
     if lang == "powershell":
-        return t.POWERSHELL_HEADER.format(separator=separator, part_header=slot)
+        return t.POWERSHELL_HEADER.replace("{part_header}", slot).replace("{separator}", separator)
     if lang == "bare":
         return f"SEPARATOR=\"{separator}\"\n{slot}\n"
     # bash: normalize all line endings to LF, then end every line after the shebang
