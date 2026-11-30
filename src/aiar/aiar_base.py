@@ -920,6 +920,60 @@ def _detect_lang_from_extension(filename):
     return ext_map.get(ext)
 
 
+def _write_created(args, files, operands, base_dir, lang, limit) -> int:
+    """Render and write the output of `aiar create`; returns the exit status."""
+    from .creating import make_executable, render_output
+    from .output import NewOutput, OutputFailed, ReplacementRefused, replace_output
+
+    def log(message):
+        print(message, file=sys.stderr)
+
+    set_id = str(uuid.uuid4())
+    rendered = render_output(
+        sorted(files), operands, base_dir, lang, args.binary_all, limit, args.output,
+        verbose=args.verbose, set_id=set_id, log=log,
+    )
+    if args.output is None:
+        if rendered.single is None:
+            parts = len(rendered.plan.parts)
+            log(
+                f"Error: the archive needs {parts} parts of at most {limit} bytes; "
+                "use -o to write them as a set, or --max-size unlimited for one file."
+            )
+            return 1
+        for warning in rendered.warnings:
+            log(warning)
+        out = getattr(sys.stdout, "buffer", None)
+        if out is None:
+            sys.stdout.write(rendered.single.decode("utf-8", errors="surrogateescape"))
+        else:
+            sys.stdout.flush()
+            out.write(rendered.single)
+            out.flush()
+        return 0
+
+    output = Path(args.output)
+    new = NewOutput(single=rendered.single) if rendered.single is not None else NewOutput(parts=rendered.parts)
+    try:
+        where = replace_output(output, set_id, new, warn=log)
+    except (ReplacementRefused, OutputFailed) as e:
+        log(f"Error: {e}")
+        return 1
+    for warning in rendered.warnings:
+        log(warning)
+    if rendered.single is not None:
+        make_executable(where)
+        print(f"aiar script created at '{args.output}'")
+    else:
+        for name, _ in rendered.parts:
+            make_executable(where / name)
+        print(f"aiar set created at '{args.output}.parts' ({len(rendered.parts)} parts)")
+        if args.verbose:
+            for line in rendered.summary:
+                log(line)
+    return 0
+
+
 def _main():
     parser = argparse.ArgumentParser(
         description="Generate or extract aiar (AI Archive) files.",
@@ -969,10 +1023,20 @@ def _main():
         help="Exclude files matching pattern(s). Can be specified multiple times. Supports comma-separated lists (e.g., --exclude '*.obj,*.tmp').",
     )
     create_parser.add_argument(
+        "--max-size",
+        default=None,
+        metavar="SIZE",
+        help="Largest size of each output file, extractor included (default: 512KiB).\n"
+        "A whole number of bytes, optionally followed by B, K, KiB, M, MiB, G or GiB.\n"
+        "0 or 'unlimited' writes one file however large. Output that does not fit\n"
+        "is written as a set of parts in the directory <-o>.parts; a file larger\n"
+        "than the limit gets a part of its own.",
+    )
+    create_parser.add_argument(
         "-v",
         "--verbose",
         action="store_true",
-        help="Print filenames as they are added to the archive.",
+        help="Print filenames as they are added, and a summary of each part.",
     )
     
     # Extract command
@@ -1021,6 +1085,16 @@ def _main():
         return
     
     if args.command == "create":
+        from .sizes import DEFAULT_MAX_SIZE, parse_size
+
+        if args.max_size is None:
+            limit = DEFAULT_MAX_SIZE
+        else:
+            try:
+                limit = parse_size(args.max_size)
+            except ValueError as e:
+                create_parser.error(f"--max-size: {e}")
+
         # Expand wildcards ourselves (PowerShell and cmd don't) and reject missing paths
         # instead of silently archiving less than was asked for.
         resolved_paths = []
@@ -1081,9 +1155,13 @@ def _main():
         if spec:
             unique_files -= {f for f in globbed_files if spec.is_ignored(f)}
 
-        # Never archive the output file itself (e.g. from a previous run into the same tree)
+        # Never archive our own output: the output file, its parts directory, and
+        # their .new-/.old- siblings (e.g. from a previous run into the same tree)
         if args.output:
-            unique_files.discard(Path(args.output).resolve())
+            from .creating import is_own_output
+
+            own = Path(args.output).resolve()
+            unique_files = {f for f in unique_files if not is_own_output(f, own)}
 
         # Apply include/exclude patterns
         include_patterns = _parse_patterns(args.include)
@@ -1123,18 +1201,10 @@ def _main():
         if lang == "aiar":
             lang = "bare"
 
-        # Always write LF line endings; on Windows text mode would otherwise emit CRLF.
-        if args.output:
-            # surrogateescape writes non-UTF-8 text bytes through unchanged
-            with open(args.output, "w", encoding="utf-8", newline="\n", errors="surrogateescape") as f:
-                create_aiar(f, unique_files, base_dir, binary_all=args.binary_all, lang=lang, verbose=args.verbose)
-            print(f"aiar script created at '{args.output}'")
-            os.chmod(args.output, 0o755) # Make it executable
-        else:
-            if hasattr(sys.stdout, "reconfigure"):
-                sys.stdout.reconfigure(encoding="utf-8", newline="\n", errors="surrogateescape")
-            create_aiar(sys.stdout, unique_files, base_dir, binary_all=args.binary_all, lang=lang, verbose=args.verbose)
-    
+        status = _write_created(args, unique_files, resolved_paths, base_dir, lang, limit)
+        if status:
+            sys.exit(status)
+
     elif args.command == "extract":
         # Don't crash printing non-ASCII file names to a console that can't show them.
         if hasattr(sys.stdout, "reconfigure"):
