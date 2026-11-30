@@ -223,8 +223,8 @@ class GyldanReleaseTests(unittest.TestCase):
 
     def test_over_limit_files_at_100_kib(self):
         # Exactly the files whose record does not fit beside the header are alone
-        # in over-limit parts: database.h (227 KiB) and native_open.h, which is
-        # under 100 KiB on its own but not with the part header.
+        # in over-limit parts, among them database.h (227 KiB) and native_open.h,
+        # which is under 100 KiB on its own but not with the part header.
         limit = 102400
         plan = gyldan_fixture.plan(self.fixture, "bash", limit)
         header = plan.parts[0].header_size
@@ -236,9 +236,7 @@ class GyldanReleaseTests(unittest.TestCase):
         over = [p for p in plan.parts if p.over_limit]
         self.assertTrue(all(len(p.files) == 1 for p in over))
         self.assertEqual({p.files[0] for p in over}, expected)
-        self.assertEqual(
-            sorted(f.name for f in expected), ["database.h", "native_open.h"]
-        )
+        self.assertTrue({"database.h", "native_open.h"} <= {f.name for f in expected})
 
     def test_no_file_over_512_kib(self):
         plan = gyldan_fixture.plan(self.fixture, "bash", 524288)

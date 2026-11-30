@@ -27,7 +27,7 @@ class CreateSetTests(unittest.TestCase):
             for i in range(3):
                 f = self.proj / repo / "src" / f"m{i}.txt"
                 f.parent.mkdir(parents=True, exist_ok=True)
-                f.write_bytes((f"{repo} {i} " * 150 + "\n").encode())
+                f.write_bytes((f"{repo} {i} " * 500 + "\n").encode())
         self.old_cwd = os.getcwd()
 
     def tearDown(self):
@@ -80,7 +80,7 @@ class CreateSetTests(unittest.TestCase):
                 self.assertEqual(code, 2)
                 self.assertIn("--max-size", stderr)
 
-    def make_set(self, lang_suffix=".sh", limit="7000", extra=()):
+    def make_set(self, lang_suffix=".sh", limit="24000", extra=()):
         out = self.temp / f"rel{lang_suffix}"
         code, stdout, stderr = self.run_aiar("create", ".", "-o", str(out), "--max-size", limit, *extra)
         self.assertEqual(code, 0, stderr)
@@ -100,7 +100,7 @@ class CreateSetTests(unittest.TestCase):
                 ids = set()
                 for name in names:
                     data = (directory / name).read_bytes()
-                    self.assertLessEqual(len(data), 7000, name)
+                    self.assertLessEqual(len(data), 24000, name)
                     found = read_set_line(data[:4096])
                     self.assertIsInstance(found, SetLine)
                     ids.add(found.set_id)
@@ -139,9 +139,9 @@ class CreateSetTests(unittest.TestCase):
         self.assertIn("standard output", stderr)
 
     def test_over_limit_file_in_a_set(self):
-        (self.proj / "beta" / "src" / "huge.txt").write_bytes(b"z" * 20000 + b"\n")
+        (self.proj / "beta" / "src" / "huge.txt").write_bytes(b"z" * 60000 + b"\n")
         out, _, stderr = self.make_set()
-        self.assertRegex(stderr, r"'beta/src/huge\.txt' needs [0-9]+ bytes, more than the limit of 7000 bytes; "
+        self.assertRegex(stderr, r"'beta/src/huge\.txt' needs [0-9]+ bytes, more than the limit of 24000 bytes; "
                                  r"it is written whole in part rel\.aiar\.[0-9]+of[0-9]+\.sh on its own\.")
         directory = Path(f"{out}.parts")
         holders = [n for n in os.listdir(directory) if b"over limit: beta/src/huge.txt" in (directory / n).read_bytes()]
@@ -157,9 +157,9 @@ class CreateSetTests(unittest.TestCase):
 
     def test_rerun_inside_the_tree_archives_none_of_its_output(self):
         out = self.proj / "rel.sh"
-        _, _, err1 = self.run_aiar("create", ".", "-o", "rel.sh", "--max-size", "7000", "-v")
+        _, _, err1 = self.run_aiar("create", ".", "-o", "rel.sh", "--max-size", "24000", "-v")
         (self.proj / f"rel.sh.old-{'0' * 8}-0000-4000-8000-{'0' * 12}").write_bytes(b"#!/bin/bash\n")
-        _, _, err2 = self.run_aiar("create", ".", "-o", "rel.sh", "--max-size", "7000", "-v")
+        _, _, err2 = self.run_aiar("create", ".", "-o", "rel.sh", "--max-size", "24000", "-v")
         added1 = [l for l in err1.splitlines() if l.startswith("Adding: ")]
         added2 = [l for l in err2.splitlines() if l.startswith("Adding: ")]
         self.assertEqual(added1, added2)

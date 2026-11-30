@@ -22,7 +22,6 @@ REPO = Path(__file__).resolve().parents[1]
 SRC = REPO / "src"
 EXE = ".exe" if os.name == "nt" else ""
 PYTHON_CLI = [sys.executable, "-c", f"import sys; sys.path.insert(0, {str(SRC)!r}); import aiar; aiar._main()"]
-LIMIT = "20000"
 
 # A binary file whose first base64 line ends in "r" (the bash row's `sed` must keep it).
 BINARY = b"\x00" * 56 + b"\x2b" + bytes(range(256))
@@ -72,7 +71,7 @@ ROWS = {
     "powershell": ("powershell", ".ps1", lambda part: [_powershell() or "pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(part)]),
 }
 # Rows whose extractor supports sets so far (Steps 3.1 to 3.5 and R3.1).
-ENABLED = {"aiar-py"}
+ENABLED = {"aiar-py", "bash"}
 AVAILABLE = {
     "aiar-py": True,
     "aiar-rs": _rust_bin() is not None,
@@ -122,10 +121,24 @@ class SetExtractionBase:
 
     # --- helpers ---
 
+    def limit(self, lang):
+        """A limit that puts exactly one repository in each part for `lang`."""
+        from aiar import records
+
+        sep = "++++++++++--------:00000000-0000-4000-8000-000000000000:"
+        variant = records.HeaderVariant(binary_supplement=True, latin1=True)
+        reserve = len(records.render_header(lang, sep, variant)) + 1024 + 400
+        repos = {}
+        for rel in SOURCE:
+            size = len(records.render_record(self.src / rel, self.src, sep, lang))
+            repos[rel.split("/")[0]] = repos.get(rel.split("/")[0], 0) + size
+        return str(reserve + max(repos.values()) + 100)
+
     def make_set(self, name, where=None, lang=None):
         out = (where or self.temp / "out") / name
         out.parent.mkdir(parents=True, exist_ok=True)
-        argv = ["aiar", "create", ".", "-o", str(out), "--max-size", LIMIT, "--lang", lang or self.lang]
+        lang = lang or self.lang
+        argv = ["aiar", "create", ".", "-o", str(out), "--max-size", self.limit(lang), "--lang", lang]
         cwd = os.getcwd()
         os.chdir(self.src)
         try:

@@ -130,7 +130,11 @@ def _render_template(lang: str, separator: str, variant: HeaderVariant) -> str:
     # slot starts line 2, so the part header lines (already in final form) are
     # never processed here.
     supplement = t.AIAR_BINARY_SUPPLEMENT if variant.binary_supplement else ""
-    header = t.AIAR_HEADER.format(separator=separator, binary_supplement=supplement, part_header=slot)
+    header = (
+        t.AIAR_HEADER.replace("{separator}", separator)
+        .replace("{binary_supplement}", supplement)
+        .replace("{part_header}", slot)
+    )
     header = header.replace("\r\n", "\n").replace("\r", "\n")
     lines = header.split("\n")
     return lines[0] + "\n" + "\n".join("#" if line == "" else line + " #" for line in lines[1:]) + "\n"

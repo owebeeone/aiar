@@ -537,14 +537,28 @@ mod tests {
 
     #[test]
     fn gyldan_over_limit_files_at_100_kib() {
+        // Exactly the files whose record does not fit beside the header are
+        // alone in over-limit parts, among them database.h and native_open.h.
         let fixture = gyldan();
-        let (plan, _) = gyldan_plan(&fixture, "bash", 102_400);
-        let names: BTreeSet<String> = plan
-            .parts
+        let limit = 102_400;
+        let (plan, paths) = gyldan_plan(&fixture, "bash", limit);
+        let header = plan.parts[0].header_size;
+        let files = fixture["files"].as_array().unwrap();
+        let expected: BTreeSet<&PathBuf> = paths
             .iter()
-            .filter(|p| p.over_limit)
-            .map(|p| p.files()[0].file_name().unwrap().to_string_lossy().into_owned())
+            .zip(files)
+            .filter(|(_, f)| header + f["record"]["bash"].as_u64().unwrap() > limit)
+            .map(|(p, _)| p)
             .collect();
-        assert_eq!(names, BTreeSet::from(["database.h".to_string(), "native_open.h".to_string()]));
+        let over: Vec<Vec<PathBuf>> = plan.parts.iter().filter(|p| p.over_limit).map(Part::files).collect();
+        assert!(over.iter().all(|f| f.len() == 1));
+        let got: BTreeSet<&PathBuf> = over.iter().map(|f| &f[0]).collect();
+        assert_eq!(got.len(), over.len());
+        let got_owned: BTreeSet<PathBuf> = got.into_iter().cloned().collect();
+        let expected_owned: BTreeSet<PathBuf> = expected.into_iter().cloned().collect();
+        assert_eq!(got_owned, expected_owned);
+        let names: BTreeSet<String> =
+            got_owned.iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
+        assert!(names.contains("database.h") && names.contains("native_open.h"));
     }
 }

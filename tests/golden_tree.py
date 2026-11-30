@@ -1,6 +1,6 @@
 """A fixed tree and fixed separator for byte-identity checks of `create_aiar`.
 
-`tests/fixtures/golden/` holds the archives aiar 0.2.0 wrote for these cases.
+`tests/fixtures/golden/` holds the archives the current templates write for these cases.
 Every name is lower case, so records sort the same on Windows, where Python
 orders paths without regard to case, as on POSIX.
 `python tests/golden_tree.py` regenerates them; do that only when an archive
