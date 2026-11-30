@@ -135,6 +135,37 @@ def read_set_line(first_bytes: bytes, decode_utf16: bool = False) -> Union[SetLi
     return SetLine(set_id=set_id, number=n, total=m, lang=lang)
 
 
+@dataclass(frozen=True)
+class PartLine:
+    """The `aiar part NN of MM of <name>, limit <bytes>` line (line 3)."""
+
+    number: int
+    total: int
+    output_name: str  # encoded, as written
+    limit: int
+
+
+def read_part_line(first_bytes: bytes, set_line_: SetLine) -> Optional[PartLine]:
+    """Line 3 of a part whose set line is `set_line_`, or None if it does not match."""
+    if first_bytes.startswith(_BOM_UTF8):
+        first_bytes = first_bytes[len(_BOM_UTF8):]
+    lines = first_bytes.decode("utf-8", errors="surrogateescape").split("\n", 3)
+    if len(lines) < 4:
+        return None
+    line = lines[2][:-1] if lines[2].endswith("\r") else lines[2]
+    tail = " #" if set_line_.lang == "bash" else ""
+    prefix = re.escape(comment_prefix(set_line_.lang))
+    match = re.fullmatch(
+        rf"{prefix}aiar part ([0-9]+) of ([0-9]+) of (.*), limit ([0-9]+) bytes{re.escape(tail)}", line
+    )
+    if match is None:
+        return None
+    number, total = int(match.group(1)), int(match.group(2))
+    if (number, total) != (set_line_.number, set_line_.total):
+        return None
+    return PartLine(number=number, total=total, output_name=match.group(3), limit=int(match.group(4)))
+
+
 def is_utf16(first_bytes: bytes) -> bool:
     return first_bytes[:2] in _BOMS_UTF16
 
