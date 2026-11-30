@@ -19,7 +19,7 @@ from aiar import (
 class AiarBaseTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp_dir = tempfile.mkdtemp(prefix="aiar_test_")
-        self.root = Path(self.temp_dir)
+        self.root = Path(self.temp_dir).resolve()  # macOS: /var is a link to /private/var
         return super().setUp()
 
     def tearDown(self) -> None:

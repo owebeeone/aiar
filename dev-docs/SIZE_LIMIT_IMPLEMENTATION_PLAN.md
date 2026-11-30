@@ -587,7 +587,8 @@ steps are 3.1 (~500 lines) and R1.2 (~400 lines).
   as it did before this work (it passes on Windows, WSL and zt-rpi; likely
   the `/var` to `/private/var` symbolic link). Impact: `gearu release` run on
   the MacBook would stop at its check. Suggested change: resolve the test's
-  temporary directory. Blocks a release only if it is run on macOS.
+  temporary directory. Blocks a release only if it is run on macOS. Fixed on
+  30 November 2026, before the 0.3.0 release: the test resolves its root.
 - **gearu version for the Rust line** (found in Step 4.2). `rust/gearu.toml`
   is used with `gearu --config`, which the installed gearu 0.2.0 does not
   have, so `gearu plan --config rust/gearu.toml 0.3.0` could not be run here.
