@@ -4,6 +4,10 @@ A Rust port of the [aiar](https://github.com/owebeeone/aiar) command-line tool.
 It accepts the same commands and options as the Python `aiar`, and the archives
 it creates are byte-for-byte identical to the Python version's (apart from the
 random separator UUID). Either tool can extract archives made by the other.
+That includes size-limited sets: `--max-size` on `create`, and whole-set
+extraction with `--this-part`, `--partial` and `-t` on `extract`, with the
+same messages and exit statuses (see "Size limits and sets" in the main
+README).
 
 Install a prebuilt binary (macOS, Linux and Windows; x86_64 and arm64):
 
