@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-
+@@AIAR_PART_HEADER@@
 const fs = require('fs');
 const path = require('path');
 

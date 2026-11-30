@@ -30,9 +30,8 @@ quotation marks below are the design's.
 
 Decided 29 November 2026: Node.js supports multi-part extraction (Step 3.4).
 
-| Decision | Affects | Until decided |
-|---|---|---|
-| Rust CLI version: 0.1.0 to 0.2.0 (next minor on its own line) or to 0.3.0 (same number as Python) | Step 4.2 | Phase 4 only |
+Decided 30 November 2026: the Rust CLI goes from 0.1.0 to 0.3.0, the same
+number as the Python package (Step 4.2). No decisions are open.
 
 Choices the design made that the operator has not stated directly, and may
 still change before the step that implements them: the binary-only size
@@ -465,10 +464,10 @@ CLIs' `create --help` and the extractor usage text to match.
 - Release notes stating the change of default for both lines: archives over
   512 KiB now come out as a set, standard output needs `--max-size unlimited`
   for them, and 0.2 extractors read one part only.
-- Python package 0.2.0 to 0.3.0 (decided). Rust CLI 0.1.0 to the version the
-  open decision gives (both minor; no backward-compatibility guarantee). Check
-  with `gearu plan --bump minor` and
-  `gearu plan --config rust/gearu.toml --bump minor`, which are read-only.
+- Python package 0.2.0 to 0.3.0 and Rust CLI 0.1.0 to 0.3.0 (both decided;
+  no backward-compatibility guarantee). Check with `gearu plan --bump minor`
+  and `gearu plan --config rust/gearu.toml 0.3.0`, which are read-only; the
+  Rust line takes an explicit version because `--bump minor` would give 0.2.0.
 - No tag, GitHub Release or publication without an explicit request.
 
 ## Gates

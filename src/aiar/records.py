@@ -97,31 +97,47 @@ class HeaderVariant:
     latin1: bool = False
 
 
-def render_header_text(lang: str, separator: str, variant: HeaderVariant) -> str:
-    """The extractor header for `lang`, as written before the records."""
+# The slot at the start of line 2 of every template, where a part's header lines go.
+PART_HEADER_SLOT = "@@AIAR_PART_HEADER@@"
+
+
+def render_header_text(lang: str, separator: str, variant: HeaderVariant, part_header: str = "") -> str:
+    """The extractor header for `lang`, as written before the records.
+
+    `part_header` is a set part's header lines in their final form (see
+    sets.part_header), each with its newline; empty for a single archive.
+    """
+    return _render_template(lang, separator, variant).replace(PART_HEADER_SLOT, part_header)
+
+
+def _render_template(lang: str, separator: str, variant: HeaderVariant) -> str:
+    """The header with PART_HEADER_SLOT still in it (rust/tools/gen_templates.py uses this)."""
     from . import aiar_base as t  # the templates live in aiar_base
 
     lang = normalize_lang(lang)
+    slot = PART_HEADER_SLOT
     if lang == "py":
         coding_line = "# -*- coding: latin-1 -*-" if variant.latin1 else ""
-        return t.AIAR_PYTHON_HEADER.format(separator=separator, coding_line=coding_line)
+        return t.AIAR_PYTHON_HEADER.format(separator=separator, coding_line=coding_line, part_header=slot)
     if lang == "nodejs":
-        return t.NODE_JS_HEADER.format(separator=separator)
+        return t.NODE_JS_HEADER.format(separator=separator, part_header=slot)
     if lang == "powershell":
-        return t.POWERSHELL_HEADER.format(separator=separator)
+        return t.POWERSHELL_HEADER.format(separator=separator, part_header=slot)
     if lang == "bare":
-        return f"SEPARATOR=\"{separator}\"\n\n"
+        return f"SEPARATOR=\"{separator}\"\n{slot}\n"
     # bash: normalize all line endings to LF, then end every line after the shebang
-    # with " #" so any stray CR is inside a comment. Empty lines become "#".
+    # with " #" so any stray CR is inside a comment. Empty lines become "#". The
+    # slot starts line 2, so the part header lines (already in final form) are
+    # never processed here.
     supplement = t.AIAR_BINARY_SUPPLEMENT if variant.binary_supplement else ""
-    header = t.AIAR_HEADER.format(separator=separator, binary_supplement=supplement)
+    header = t.AIAR_HEADER.format(separator=separator, binary_supplement=supplement, part_header=slot)
     header = header.replace("\r\n", "\n").replace("\r", "\n")
     lines = header.split("\n")
     return lines[0] + "\n" + "\n".join("#" if line == "" else line + " #" for line in lines[1:]) + "\n"
 
 
-def render_header(lang: str, separator: str, variant: HeaderVariant) -> bytes:
-    return to_bytes(render_header_text(lang, separator, variant))
+def render_header(lang: str, separator: str, variant: HeaderVariant, part_header: str = "") -> bytes:
+    return to_bytes(render_header_text(lang, separator, variant, part_header))
 
 
 def relative_record_path(filepath: Path, base_dir: Path) -> str:

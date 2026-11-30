@@ -11,6 +11,8 @@ use base64::Engine;
 use crate::paths::posix_relative;
 
 const PLACEHOLDER: &str = "@@AIAR_SEPARATOR@@";
+/// The slot at the start of line 2 of every template for a part's header lines.
+const PART_HEADER_SLOT: &str = "@@AIAR_PART_HEADER@@";
 const BASH: &str = include_str!("templates/bash.txt");
 const BASH_BINARY: &str = include_str!("templates/bash_binary.txt");
 const PYTHON: &str = include_str!("templates/python.txt");
@@ -111,7 +113,10 @@ impl HeaderVariant {
 }
 
 /// The extractor header for `lang`, as written before the records.
-pub fn render_header(lang: Lang, separator: &str, variant: HeaderVariant) -> Vec<u8> {
+///
+/// `part_header` is a set part's header lines in their final form, each with
+/// its newline; empty for a single archive.
+pub fn render_header(lang: Lang, separator: &str, variant: HeaderVariant, part_header: &str) -> Vec<u8> {
     let template = match lang {
         Lang::Bash if variant.binary_supplement => BASH_BINARY,
         Lang::Bash => BASH,
@@ -121,7 +126,7 @@ pub fn render_header(lang: Lang, separator: &str, variant: HeaderVariant) -> Vec
         Lang::PowerShell => POWERSHELL,
         Lang::Bare => BARE,
     };
-    template.replace(PLACEHOLDER, separator).into_bytes()
+    template.replace(PLACEHOLDER, separator).replace(PART_HEADER_SLOT, part_header).into_bytes()
 }
 
 /// Write an archive of `files` (already sorted and de-duplicated) to `out`.
@@ -135,7 +140,7 @@ pub fn write_archive(
 ) -> io::Result<()> {
     let separator = new_separator();
     let variant = HeaderVariant::for_files(files, lang, binary_all);
-    out.write_all(&render_header(lang, &separator, variant))?;
+    out.write_all(&render_header(lang, &separator, variant, ""))?;
     write_records(out, files, base_dir, &separator, lang, binary_all, verbose)
 }
 

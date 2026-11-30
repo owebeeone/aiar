@@ -15,9 +15,8 @@ or re-record only the packing results, keeping the sizes, with:
 
     python tests/gyldan_fixture.py --refresh
 
-The header sizes used here are today's extractor headers plus the set line,
-the widest `aiar part` line and the descriptive budget, in the forms the design
-gives. Steps 2.1 and 3.2 to 3.5 change the headers; re-record the counts then.
+The header sizes are the extractor headers plus `sets.reserved_header_size`.
+Steps 3.2 to 3.5 change the extractor headers; re-record with --refresh then.
 """
 
 import json
@@ -27,7 +26,6 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 
 FIXTURE = Path(__file__).parent / "fixtures" / "gyldan-release-sizes.json"
 SEPARATOR = "++++++++++--------:00000000-0000-4000-8000-000000000000:"
-SET_ID = "00000000-0000-4000-8000-000000000000"
 LANGS = ("bash", "py", "nodejs", "powershell", "bare")
 LIMITS = (524288, 102400)
 OUTPUT_NAMES = {
@@ -46,24 +44,10 @@ ORDERS = {"posix": PurePosixPath, "windows": PureWindowsPath}
 HOST_ORDER = "windows" if os.name == "nt" else "posix"
 
 
-def _comment(lang: str) -> str:
-    return "// " if lang == "nodejs" else "# "
-
-
-def _tail(lang: str) -> str:
-    return " #" if lang == "bash" else ""
-
-
 def set_header_size(lang: str, base_header: int, width: int, limit: int) -> int:
-    widest = "9" * width
-    set_line = f"{_comment(lang)}aiar-set: {SET_ID} part {widest} of {widest}{_tail(lang)}\n"
-    part_line = (
-        f"{_comment(lang)}aiar part {widest} of {widest} of {OUTPUT_NAMES[lang]}, "
-        f"limit {limit} bytes{_tail(lang)}\n"
-    )
-    from aiar.packing import DESCRIPTION_BUDGET
+    from aiar.sets import reserved_header_size
 
-    return base_header + len(set_line.encode()) + len(part_line.encode()) + DESCRIPTION_BUDGET
+    return reserved_header_size(lang, base_header, width, OUTPUT_NAMES[lang], limit)
 
 
 def base_header_size(lang: str, has_binary: bool, has_latin1: bool) -> int:

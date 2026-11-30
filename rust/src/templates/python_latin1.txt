@@ -1,5 +1,5 @@
 # -*- coding: latin-1 -*-
-import sys, os, re, base64
+@@AIAR_PART_HEADER@@import sys, os, re, base64
 from pathlib import Path
 
 SEPARATOR="@@AIAR_SEPARATOR@@"

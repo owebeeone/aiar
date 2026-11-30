@@ -484,7 +484,7 @@ mod tests {
             .collect();
         let any = |key: &str| files.iter().any(|f| f[key].as_bool().unwrap());
         let variant = HeaderVariant { binary_supplement: lang == "bash" && any("binary"), latin1: lang == "py" && any("latin1") };
-        let base = render_header(Lang::from_name(lang).unwrap(), SEPARATOR, variant).len() as u64;
+        let base = render_header(Lang::from_name(lang).unwrap(), SEPARATOR, variant, "").len() as u64;
         let single = base + sizes.values().sum::<u64>();
         let header = |w: usize| set_header_size(lang, base, w, limit);
         (plan_archive(&groups, &sizes, single, &header, Some(limit)).unwrap(), paths)

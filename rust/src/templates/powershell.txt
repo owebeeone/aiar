@@ -1,5 +1,5 @@
 #Requires -Version 5.1
-
+@@AIAR_PART_HEADER@@
 $SEPARATOR="@@AIAR_SEPARATOR@@"
 
 function Escape-Regex {
